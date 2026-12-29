@@ -67,7 +67,7 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <button class="big" onclick="bandDabba()">OK</button>
 </div></div>
 <div id="lbParda"><div class="dabba">
-<h2>🏆 Leaderboard</h2>
+<h2 id="lbTitle">🏆 Leaderboard</h2>
 <input id="lbName2" maxlength="20" placeholder="Apna naam likho" oninput="naamSave2()">
 <ol id="lbList"><li>Load ho raha hai...</li></ol>
 <button class="big" onclick="bandLB()">Band Karo</button>
@@ -77,7 +77,9 @@ let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false;
 let levelChoice='none',level=0,record=0;
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
-function recordKey(){return 'sehyolRecord_'+(level==0?(charo?'wall':'free'):'level'+level)}
+function modeKey(){return level==0?(charo?'wall':'free'):'level'+level}
+function modeNaam(){return level==0?(charo?'Wall Mode':'Free Mode'):'Level '+level}
+function recordKey(){return 'sehyolRecord_'+modeKey()}
 function recordLoad(){record=+localStorage.getItem(recordKey())||0;document.getElementById('record').innerText=record}
 recordLoad();
 function deewarein(l){let w=[];
@@ -97,11 +99,11 @@ else if(m=='sadaDeewar'){levelChoice='none';level=0;charo=true;modeBtn.innerText
 else if(m=='auto'){levelChoice='auto';level=1;charo=false;modeBtn.innerText='🎮 Game Mode: Auto Level ▾'}
 else{levelChoice=m;level=m;charo=false;modeBtn.innerText='🎮 Game Mode: Level '+m+' ▾'}
 walls=deewarein(level);modeSub.style.display='none';levelDikhao();if(!playing)reset()}
-function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&window.lbSave)lbSave(score)}}
+function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&window.lbSave)lbSave(score,modeKey())}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
 function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=level==0?(charo?'Wall':'Free'):level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
 function bandDabba(){parda.style.display='none'}
-function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbParda.style.display='block';if(window.lbLoad)lbLoad()}
+function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbTitle.innerText='🏆 '+modeNaam();lbParda.style.display='block';if(window.lbLoad)lbLoad(modeKey())}
 function bandLB(){naamSave2();lbParda.style.display='none'}
 function togglePanel(){if(playing&&!paused&&!wait){msg.style.display='block';setTimeout(()=>msg.style.display='none',1500);return}settingPanel.style.display=settingPanel.style.display=='block'?'none':'block'}
 function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display=modeSub.style.display='none'}
@@ -134,7 +136,7 @@ if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
 let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
 if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=wait=false;power.innerText='▶️';
 lbMsg.innerText=localStorage.getItem('playerName')?'Score leaderboard par bhej raha hoon...':'Naam likho, score khud chala jayega';
-if(score>0&&localStorage.getItem('playerName')&&window.lbSave)lbSave(score);
+if(score>0&&localStorage.getItem('playerName')&&window.lbSave)lbSave(score,modeKey());
 if(score>record){record=score;localStorage.setItem(recordKey(),score);document.getElementById('record').innerText=record;beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
 else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
 snake.unshift(head);let khaya=false;
@@ -159,12 +161,13 @@ if(!localStorage.getItem('playerName'))lbParda.style.display='block';
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,addDoc,getDocs,query,orderBy,limit,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,query,where,orderBy,limit,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyDxH_pj0dK1P-oJsaTpvCK9OnU4JUoE_6E",authDomain:"sehyol-snake-game.firebaseapp.com",projectId:"sehyol-snake-game",storageBucket:"sehyol-snake-game.firebasestorage.app",messagingSenderId:"550521328308",appId:"1:550521328308:web:69f9d30b153f8de23cfde1"}));
-window.lbLoad=async()=>{try{let s=await getDocs(query(collection(db,'scores'),orderBy('score','desc'),limit(10)));lbList.innerHTML='';if(s.empty)lbList.innerHTML='<li>Abhi koi score nahi</li>';s.forEach(d=>{let li=document.createElement('li');li.textContent=d.data().name+' - '+d.data().score;lbList.appendChild(li)})}catch(e){lbList.innerHTML='<li>Net nahi hai</li>'}};
-async function sendPending(){let p=JSON.parse(localStorage.getItem('pendingScores')||'[]');if(!p.length||!navigator.onLine)return;let left=[];for(let a of p){try{await addDoc(collection(db,'scores'),{name:a.name,score:a.score,createdAt:serverTimestamp()})}catch(e){left.push(a)}}localStorage.setItem('pendingScores',JSON.stringify(left));if(!left.length){lbMsg.innerText='Score leaderboard par chala gaya ✅';lbLoad()}}
+let abMode='free';
+window.lbLoad=async(m)=>{abMode=m||abMode;try{let s=await getDocs(query(collection(db,'scores'),where('mode','==',abMode),orderBy('score','desc'),limit(10)));lbList.innerHTML='';if(s.empty)lbList.innerHTML='<li>Abhi koi score nahi</li>';s.forEach(d=>{let li=document.createElement('li');li.textContent=d.data().name+' - '+d.data().score;lbList.appendChild(li)})}catch(e){lbList.innerHTML='<li>Net nahi hai</li>'}};
+async function sendPending(){let p=JSON.parse(localStorage.getItem('pendingScores')||'[]');if(!p.length||!navigator.onLine)return;let left=[];for(let a of p){try{await addDoc(collection(db,'scores'),{name:a.name,score:a.score,mode:a.mode||'free',createdAt:serverTimestamp()})}catch(e){left.push(a)}}localStorage.setItem('pendingScores',JSON.stringify(left));if(!left.length){lbMsg.innerText='Score leaderboard par chala gaya ✅';lbLoad()}}
 let last='';
-window.lbSave=s=>{if(!s)return;let name=(localStorage.getItem('playerName')||'').trim();if(!name)return;let k=name+s+Math.floor(Date.now()/10000);if(k==last)return;last=k;let p=JSON.parse(localStorage.getItem('pendingScores')||'[]');p.push({name,score:s});localStorage.setItem('pendingScores',JSON.stringify(p));lbMsg.innerText=navigator.onLine?'Score bhej raha hoon...':'Net nahi, score save ho gaya. Net aate hi chala jayega';sendPending()};
-addEventListener('online',sendPending);sendPending();lbLoad();
+window.lbSave=(s,m)=>{if(!s)return;let name=(localStorage.getItem('playerName')||'').trim();if(!name)return;let k=name+s+m+Math.floor(Date.now()/10000);if(k==last)return;last=k;let p=JSON.parse(localStorage.getItem('pendingScores')||'[]');p.push({name,score:s,mode:m||'free'});localStorage.setItem('pendingScores',JSON.stringify(p));lbMsg.innerText=navigator.onLine?'Score bhej raha hoon...':'Net nahi, score save ho gaya. Net aate hi chala jayega';sendPending()};
+addEventListener('online',sendPending);sendPending();
 </script>
 </body></html>
