@@ -23,6 +23,7 @@ button:active{background:#ffeb3b}
 <button class="speed" onclick="setSpeed(200)">🚶 Normal</button>
 <button class="speed" onclick="setSpeed(110)">🚀 Fast</button>
 <button id="start" onclick="startGame()">▶️ Start</button>
+<button class="speed" id="musicBtn" onclick="toggleMusic()">🎵 Music: On</button>
 <br>
 <canvas id="game" width="320" height="320"></canvas>
 <br>
@@ -38,11 +39,11 @@ let record=localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
 
 let audio=null;
-function beep(freq,time,delay){
+function beep(freq,time,delay,vol){
  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
  let o=audio.createOscillator(),g=audio.createGain();
  o.type='square';o.frequency.value=freq;
- g.gain.setValueAtTime(0.08,audio.currentTime+delay);
+ g.gain.setValueAtTime(vol||0.08,audio.currentTime+delay);
  g.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+delay+time);
  o.connect(g);g.connect(audio.destination);
  o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+time);
@@ -51,6 +52,20 @@ function eatSound(){beep(700,0.08,0);beep(1050,0.12,0.07)}
 function overSound(){beep(400,0.2,0);beep(300,0.2,0.18);beep(180,0.35,0.36)}
 function recordSound(){beep(523,0.15,0);beep(659,0.15,0.14);beep(784,0.15,0.28);beep(1046,0.35,0.42)}
 function startSound(){beep(500,0.12,0);beep(500,0.12,0.25);beep(500,0.12,0.5);beep(1000,0.35,0.75)}
+
+// Background music
+let musicOn=true,bgTimer=null,noteNo=0;
+let dhun=[262,330,392,523,392,330,294,349,440,349,294,247,262,330,392,330];
+function bgStart(){
+ if(!musicOn||bgTimer)return;
+ bgTimer=setInterval(()=>{beep(dhun[noteNo%dhun.length],0.22,0,0.03);noteNo++},260);
+}
+function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
+function toggleMusic(){
+ musicOn=!musicOn;
+ document.getElementById('musicBtn').innerText=musicOn?'🎵 Music: On':'🔇 Music: Off';
+ if(musicOn&&timer)bgStart();else bgStop();
+}
 
 function reset(){
  snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];
@@ -71,7 +86,7 @@ function draw(){
  if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
  let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
  if(snake.some(s=>s.x==head.x&&s.y==head.y)){
-   clearInterval(timer);timer=null;
+   clearInterval(timer);timer=null;bgStop();
    if(score>record){record=score;localStorage.setItem('sehyolRecord',score);
      document.getElementById('record').innerText=record;recordSound();
      setTimeout(()=>alert('🎉 Naya Record! Score: '+score),600)}
@@ -94,6 +109,7 @@ function startGame(){
  reset();
  document.getElementById('start').innerText='🐍 Chal Rahi Hai';
  timer=setInterval(draw,ms);
+ setTimeout(bgStart,1100);
 }
 function setSpeed(v){ms=v;if(timer){clearInterval(timer);timer=setInterval(draw,ms)}}
 let sx,sy;
