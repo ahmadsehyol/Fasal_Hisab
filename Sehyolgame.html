@@ -6,18 +6,18 @@
 <title>Sehyol Snake Game</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:sans-serif;background:linear-gradient(#1b5e20,#0d3311);color:white;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden}
+body{font-family:sans-serif;background:linear-gradient(#1b5e20,#0d3311);color:white;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden;position:relative}
 h1{font-size:27px;margin:4px;text-shadow:2px 2px 4px #000}
 h3{margin:5px auto;font-size:16px;background:rgba(0,0,0,.35);width:fit-content;padding:5px 16px;border-radius:20px}
 canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px);box-shadow:0 6px 16px rgba(0,0,0,.6)}
 button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:white;box-shadow:0 4px 0 #9e9e9e}
 button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9e9e9e}
-.top{font-size:16px;font-weight:bold;width:auto;height:auto;padding:10px 16px;border-radius:12px}
-#bar{position:relative}
-.panel{display:none;position:absolute;left:50%;transform:translateX(-50%);top:52px;z-index:5;background:rgba(0,0,0,.88);padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:270px}
+#dots{position:absolute;top:6px;left:8px;width:44px;height:44px;border-radius:50%;font-size:26px;font-weight:bold;line-height:1;z-index:10}
+.panel{display:none;position:absolute;left:8px;top:56px;z-index:9;background:rgba(0,0,0,.9);padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:250px}
 .panel p{margin:8px 0 2px;font-weight:bold}
 .panel button{font-size:15px;width:auto;height:auto;padding:9px 12px;border-radius:12px}
 #restart{background:#ff9800;color:white;font-weight:bold}
+#msg{display:none;position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#c62828;padding:7px 16px;border-radius:20px;font-weight:bold;z-index:11;white-space:nowrap}
 #pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center}
 #pad button{width:74px;height:52px}
 #power{background:#ffeb3b;font-size:26px;font-weight:bold}
@@ -25,11 +25,8 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 </style>
 </head>
 <body>
-<h1>🐍 Sehyol Snake Game</h1>
-<h3>⭐ Score: <span id="score">0</span> &nbsp; 🏆 Record: <span id="record">0</span></h3>
-
-<div id="bar">
-<button class="top" onclick="togglePanel()">⚙️ Setting</button>
+<button id="dots" onclick="togglePanel()">⋮</button>
+<div id="msg">⏸️ Pehle game roko</div>
 
 <div class="panel" id="settingPanel">
 <button id="restart" onclick="restartGame()">🔄 Restart</button>
@@ -40,7 +37,9 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 <button onclick="setSpeed(200,'🚶 Normal')">🚶 Normal</button>
 <button onclick="setSpeed(110,'🚀 Fast')">🚀 Fast</button>
 </div>
-</div>
+
+<h1>🐍 Sehyol Snake Game</h1>
+<h3>⭐ Score: <span id="score">0</span> &nbsp; 🏆 High Score: <span id="record">0</span></h3>
 
 <canvas id="game" width="320" height="320"></canvas>
 
@@ -60,10 +59,17 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score,timer=null,ms=200;
 let playing=false,paused=false;
+let khaye=0,golden=null,goldenTime=0;
 let record=localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
 
 function togglePanel(){
+ if(playing&&!paused){
+  let m=document.getElementById('msg');
+  m.style.display='block';
+  setTimeout(()=>m.style.display='none',1500);
+  return;
+ }
  let p=document.getElementById('settingPanel');
  p.style.display=p.style.display=='block'?'none':'block';
 }
@@ -80,6 +86,7 @@ function beep(freq,time,delay,vol){
  o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+time);
 }
 function eatSound(){beep(700,0.08,0);beep(1050,0.12,0.07)}
+function goldenSound(){beep(880,0.1,0);beep(1174,0.1,0.09);beep(1568,0.25,0.18)}
 function overSound(){beep(400,0.2,0);beep(300,0.2,0.18);beep(180,0.35,0.36)}
 function recordSound(){beep(523,0.15,0);beep(659,0.15,0.14);beep(784,0.15,0.28);beep(1046,0.35,0.42)}
 function startSound(){beep(500,0.12,0);beep(500,0.12,0.25);beep(500,0.12,0.5);beep(1000,0.35,0.75)}
@@ -99,7 +106,8 @@ function toggleMusic(){
 
 function reset(){
  snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];
- food={x:12,y:8};score=0;document.getElementById('score').innerText=0;drawBoard();
+ food={x:12,y:8};score=0;khaye=0;golden=null;
+ document.getElementById('score').innerText=0;drawBoard();
 }
 function moveSnake(a,b){
  let last=queue.length?queue[queue.length-1]:[dx,dy];
@@ -107,12 +115,25 @@ function moveSnake(a,b){
  if(last[0]==a&&last[1]==b)return;
  if(queue.length<3)queue.push([a,b]);
 }
+function goldenBanao(){
+ // board ke beech mein, saanp aur aam dane se alag jagah
+ do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}
+ while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||(food.x==golden.x&&food.y==golden.y));
+ goldenTime=Date.now()+6000;
+ beep(1320,0.15,0);
+}
 function drawBoard(){
  for(let i=0;i<16;i++)for(let j=0;j<16;j++){
   x.fillStyle=(i+j)%2?'#2e7d32':'#388e3c';
   x.fillRect(i*20,j*20,20,20);
  }
  x.font='19px serif';x.fillText('🌾',food.x*20,food.y*20+17);
+ if(golden){
+  let chamak=Math.floor(Date.now()/250)%2;
+  x.fillStyle=chamak?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';
+  x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();
+  x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18);
+ }
  for(let i=snake.length-1;i>=0;i--){
   let s=snake[i],cx=s.x*20+10,cy=s.y*20+10;
   let r=i==0?12:11-(i/snake.length)*5;
@@ -140,23 +161,31 @@ function drawBoard(){
  }
 }
 function draw(){
+ if(golden&&Date.now()>goldenTime)golden=null;
  if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
  let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
  if(snake.some(s=>s.x==head.x&&s.y==head.y)){
    clearInterval(timer);timer=null;bgStop();playing=false;paused=false;
    if(score>record){record=score;localStorage.setItem('sehyolRecord',score);
      document.getElementById('record').innerText=record;recordSound();
-     setTimeout(()=>alert('🎉 Naya Record! Score: '+score),600)}
-   else{overSound();setTimeout(()=>alert('Game Khatam! Score: '+score+' Record: '+record),600)}
+     setTimeout(()=>alert('🎉 Naya High Score: '+score),600)}
+   else{overSound();setTimeout(()=>alert('Game Khatam! Score: '+score+' High Score: '+record),600)}
    document.getElementById('power').innerText='▶️';reset();return;
  }
  snake.unshift(head);
+ let khaya=false;
  if(head.x==food.x&&head.y==food.y){
-   eatSound();
+   eatSound();khaya=true;khaye++;
    score+=10;document.getElementById('score').innerText=score;
    do{food={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}
    while(snake.some(s=>s.x==food.x&&s.y==food.y));
- }else snake.pop();
+   if(khaye%5==0&&!golden)goldenBanao();
+ }
+ if(golden&&head.x==golden.x&&head.y==golden.y){
+   goldenSound();khaya=true;golden=null;
+   score+=50;document.getElementById('score').innerText=score;
+ }
+ if(!khaya)snake.pop();
  drawBoard();
 }
 function startGame(){
@@ -170,10 +199,12 @@ function startGame(){
   setTimeout(()=>{if(playing&&!paused)bgStart()},1100);
  }else if(!paused){
   paused=true;clearInterval(timer);timer=null;bgStop();
+  if(golden)goldenTime+=0;
   document.getElementById('power').innerText='▶️';
   drawBoard();
  }else{
   paused=false;beep(800,0.1,0);
+  if(golden)goldenTime=Date.now()+6000;
   document.getElementById('power').innerText='⏸️';
   timer=setInterval(draw,ms);bgStart();drawBoard();
  }
