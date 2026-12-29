@@ -75,10 +75,11 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false;
-let levelChoice='none',level=0;
-let record=+localStorage.getItem('sehyolRecord')||0;
-document.getElementById('record').innerText=record;
+let levelChoice='none',level=0,record=0;
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
+function recordKey(){return 'sehyolRecord_'+(level==0?(charo?'wall':'free'):'level'+level)}
+function recordLoad(){record=+localStorage.getItem(recordKey())||0;document.getElementById('record').innerText=record}
+recordLoad();
 function deewarein(l){let w=[];
 if(l==1)w=[[3,3],[12,3],[3,12],[12,12]];
 if(l==2){for(let i=3;i<=6;i++)w.push([8,i]);for(let i=9;i<=12;i++)w.push([8,i])}
@@ -89,7 +90,7 @@ return w.map(a=>({x:a[0],y:a[1]}))}
 let walls=[];
 function kinara(p){return charo&&(p.x==0||p.x==15||p.y==0||p.y==15)}
 function deewarPar(p){return kinara(p)||walls.some(w=>w.x==p.x&&w.y==p.y)}
-function levelDikhao(){document.getElementById('level').innerText=level==0?(charo?'Wall':'Free'):level}
+function levelDikhao(){document.getElementById('level').innerText=level==0?(charo?'Wall':'Free'):level;recordLoad()}
 function setMode(m){
 if(m=='sada'){levelChoice='none';level=0;charo=false;modeBtn.innerText='🎮 Game Mode: Free Mode ▾'}
 else if(m=='sadaDeewar'){levelChoice='none';level=0;charo=true;modeBtn.innerText='🎮 Game Mode: Wall Mode ▾'}
@@ -134,7 +135,7 @@ let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
 if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=wait=false;power.innerText='▶️';
 lbMsg.innerText=localStorage.getItem('playerName')?'Score leaderboard par bhej raha hoon...':'Naam likho, score khud chala jayega';
 if(score>0&&localStorage.getItem('playerName')&&window.lbSave)lbSave(score);
-if(score>record){record=score;localStorage.setItem('sehyolRecord',score);document.getElementById('record').innerText=record;beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
+if(score>record){record=score;localStorage.setItem(recordKey(),score);document.getElementById('record').innerText=record;beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
 else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
 snake.unshift(head);let khaya=false;
 if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;document.getElementById('score').innerText=score;food=khaliJagah();
