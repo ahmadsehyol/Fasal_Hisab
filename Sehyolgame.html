@@ -39,6 +39,7 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <button id="levelBtn" onclick="toggleSub('levelSub')">🎮 Level: Auto ▾</button>
 <div class="sub" id="levelSub">
 <button onclick="setLevel('auto')">🔄 Auto</button>
+<button onclick="setLevel('none')">🚫 Baghair Level</button>
 <button onclick="setLevel(1)">1</button><button onclick="setLevel(2)">2</button><button onclick="setLevel(3)">3</button><button onclick="setLevel(4)">4</button><button onclick="setLevel(5)">5</button>
 </div>
 <button id="musicBtn" onclick="toggleSub('musicSub')">🎵 Music: On ▾</button>
@@ -72,10 +73,12 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,khaye=0,golden=null,goldenTime=0;
-let levelChoice=localStorage.getItem('levelChoice')||'auto',level=levelChoice=='auto'?1:+levelChoice;
+let levelChoice=localStorage.getItem('levelChoice')||'auto';
+let level=levelChoice=='auto'?1:levelChoice=='none'?0:+levelChoice;
 let record=+localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
-levelBtn.innerText='🎮 Level: '+(levelChoice=='auto'?'Auto':levelChoice)+' ▾';
+function levelNaam(){return levelChoice=='auto'?'Auto':levelChoice=='none'?'Baghair':levelChoice}
+levelBtn.innerText='🎮 Level: '+levelNaam()+' ▾';
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
 function deewarein(l){let w=[];
 if(l==1)w=[[3,3],[12,3],[3,12],[12,12]];
@@ -86,10 +89,11 @@ if(l==5){for(let i=2;i<=6;i++)w.push([i,3]);for(let i=9;i<=13;i++)w.push([i,3]);
 return w.map(a=>({x:a[0],y:a[1]}))}
 let walls=deewarein(level);
 function deewarPar(p){return walls.some(w=>w.x==p.x&&w.y==p.y)}
-function setLevel(v){levelChoice=v;localStorage.setItem('levelChoice',v);level=v=='auto'?1:v;walls=deewarein(level);levelBtn.innerText='🎮 Level: '+(v=='auto'?'Auto':v)+' ▾';levelSub.style.display='none';document.getElementById('level').innerText=level;if(!playing)reset()}
+function levelDikhao(){document.getElementById('level').innerText=level==0?'Baghair':level}
+function setLevel(v){levelChoice=v;localStorage.setItem('levelChoice',v);level=v=='auto'?1:v=='none'?0:v;walls=deewarein(level);levelBtn.innerText='🎮 Level: '+levelNaam()+' ▾';levelSub.style.display='none';levelDikhao();if(!playing)reset()}
 function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&window.lbSave)lbSave(score)}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
-function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
+function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=level==0?'Baghair':level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
 function bandDabba(){parda.style.display='none'}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbParda.style.display='block';if(window.lbLoad)lbLoad()}
 function bandLB(){naamSave2();lbParda.style.display='none'}
@@ -102,7 +106,7 @@ let musicOn=true,bgTimer=null,noteNo=0,dhun=[262,330,392,523,392,330,294,349,440
 function bgStart(){if(!musicOn||bgTimer)return;bgTimer=setInterval(()=>{beep(dhun[noteNo++%16],.22,0,.03)},260)}
 function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
 function setMusic(on){musicOn=on;musicBtn.innerText=on?'🎵 Music: On ▾':'🔇 Music: Off ▾';musicSub.style.display='none';if(on&&playing&&!paused)bgStart();else bgStop()}
-function reset(){level=levelChoice=='auto'?1:+levelChoice;walls=deewarein(level);document.getElementById('level').innerText=level;snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;document.getElementById('score').innerText=0;drawBoard()}
+function reset(){level=levelChoice=='auto'?1:levelChoice=='none'?0:+levelChoice;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;document.getElementById('score').innerText=0;drawBoard()}
 function moveSnake(a,b){let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
 function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(snake.some(s=>s.x==p.x&&s.y==p.y)||deewarPar(p));return p}
 function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||deewarPar(golden)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
@@ -125,7 +129,7 @@ if(score>record){record=score;localStorage.setItem('sehyolRecord',score);documen
 else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
 snake.unshift(head);let khaya=false;
 if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;document.getElementById('score').innerText=score;food=khaliJagah();
-if(levelChoice=='auto'&&khaye%14==0&&level<5){level++;walls=deewarein(level);document.getElementById('level').innerText=level;if(deewarPar(food))food=khaliJagah();beep(659,.12,.1);beep(880,.12,.22);beep(1174,.3,.34);msg.innerText='🎉 Level '+level;msg.style.display='block';setTimeout(()=>{msg.style.display='none';msg.innerText='⏸️ Pehle game roko'},1500)}
+if(levelChoice=='auto'&&khaye%14==0&&level<5){level++;walls=deewarein(level);levelDikhao();if(deewarPar(food))food=khaliJagah();beep(659,.12,.1);beep(880,.12,.22);beep(1174,.3,.34);msg.innerText='🎉 Level '+level;msg.style.display='block';setTimeout(()=>{msg.style.display='none';msg.innerText='⏸️ Pehle game roko'},1500)}
 if(khaye%5==0&&!golden)goldenBanao()}
 if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);beep(1568,.25,.18);khaya=true;golden=null;score+=50;document.getElementById('score').innerText=score}
 if(!khaya)snake.pop();drawBoard()}
