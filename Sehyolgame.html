@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Sehyol Snake Game</title>
 <style>
-body{font-family:sans-serif;background:#1b5e20;color:white;text-align:center;margin:0;padding:10px;touch-action:none}
-canvas{background:#000;border:3px solid white;border-radius:10px}
-button{font-size:26px;padding:14px 22px;margin:4px;border:none;border-radius:12px;background:white}
-.speed{font-size:15px;padding:8px 12px}
-#start{background:#ffeb3b;font-size:20px;font-weight:bold}
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:#1b5e20;color:white;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden}
+h1{font-size:24px;margin:4px}
+h3{margin:4px;font-size:17px}
+canvas{background:#000;border:3px solid white;border-radius:10px;width:min(92vw,300px);height:min(92vw,300px)}
+button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:12px;background:white}
+.speed{font-size:14px;width:auto;height:auto;padding:7px 10px}
+#start{background:#ffeb3b;font-size:17px;font-weight:bold;width:auto;height:auto;padding:8px 16px}
 </style>
 </head>
 <body>
@@ -18,14 +21,14 @@ button{font-size:26px;padding:14px 22px;margin:4px;border:none;border-radius:12p
 <button class="speed" onclick="speed(300)">🐢 Slow</button>
 <button class="speed" onclick="speed(200)">🚶 Normal</button>
 <button class="speed" onclick="speed(110)">🚀 Fast</button>
-<br><button id="start" onclick="startGame()">▶️ Start Karo</button>
-<br><br>
+<button id="start" onclick="startGame()">▶️ Start</button>
+<br>
 <canvas id="game" width="320" height="320"></canvas>
 <br>
-<button ontouchstart="dir(0,-1)" onclick="dir(0,-1)">⬆️</button><br>
-<button ontouchstart="dir(-1,0)" onclick="dir(-1,0)">⬅️</button>
-<button ontouchstart="dir(1,0)" onclick="dir(1,0)">➡️</button><br>
-<button ontouchstart="dir(0,1)" onclick="dir(0,1)">⬇️</button>
+<button ontouchstart="dir(0,-1);return false" onclick="dir(0,-1)">⬆️</button><br>
+<button ontouchstart="dir(-1,0);return false" onclick="dir(-1,0)">⬅️</button>
+<button ontouchstart="dir(0,1);return false" onclick="dir(0,1)">⬇️</button>
+<button ontouchstart="dir(1,0);return false" onclick="dir(1,0)">➡️</button>
 
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
@@ -50,7 +53,7 @@ function draw(){
    if(score>record){record=score;localStorage.setItem('sehyolRecord',score);
      document.getElementById('record').innerText=record;alert('🎉 Naya Record! Score: '+score)}
    else alert('Game Khatam! Score: '+score+' Record: '+record);
-   document.getElementById('start').innerText='▶️ Dobara Khelo';reset();return;
+   document.getElementById('start').innerText='▶️ Dobara';reset();return;
  }
  snake.unshift(head);
  if(head.x==food.x&&head.y==food.y){
@@ -62,7 +65,7 @@ function draw(){
 }
 function startGame(){
  if(timer)return;reset();
- document.getElementById('start').innerText='🐍 Chal Rahi Hai...';
+ document.getElementById('start').innerText='🐍 Chal Rahi Hai';
  timer=setInterval(draw,ms);
 }
 function speed(v){ms=v;if(timer){clearInterval(timer);timer=setInterval(draw,ms)}}
