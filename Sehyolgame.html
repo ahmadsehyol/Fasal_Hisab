@@ -69,6 +69,8 @@ let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,
 let record=+localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
+let phool=[];for(let i=0;i<45;i++)phool.push({x:(i*73)%310+5,y:(i*117)%310+5,r:['🌸','🌼','🌷','🍀'][i%4]});
+let ghaas=[];for(let i=0;i<90;i++)ghaas.push({x:(i*53)%320,y:(i*91)%320});
 function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&window.lbSave)lbSave(score)}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
 function dikhaDabba(t){dabbaTitle.innerText=t;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
@@ -88,7 +90,10 @@ function reset(){snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={
 function moveSnake(a,b){let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
 function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
 function drawBoard(){
-for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=(i+j)%2?'#2e7d32':'#388e3c';x.fillRect(i*20,j*20,20,20)}
+let bg=x.createLinearGradient(0,0,0,320);bg.addColorStop(0,'#8fd35f');bg.addColorStop(1,'#4e9b2f');x.fillStyle=bg;x.fillRect(0,0,320,320);
+x.strokeStyle='rgba(46,125,50,.55)';x.lineWidth=2;
+ghaas.forEach(g=>{x.beginPath();x.moveTo(g.x,g.y);x.lineTo(g.x-3,g.y-8);x.moveTo(g.x+4,g.y);x.lineTo(g.x+7,g.y-9);x.stroke()});
+x.font='13px serif';phool.forEach(p=>x.fillText(p.r,p.x,p.y));
 x.font='19px serif';x.fillText('🌾',food.x*20,food.y*20+17);
 if(golden){x.fillStyle=Math.floor(Date.now()/250)%2?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18)}
 for(let i=snake.length-1;i>=0;i--){let s=snake[i],cx=s.x*20+10,cy=s.y*20+10,r=i==0?12:11-i/snake.length*5,g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);g.addColorStop(0,'#eaff7a');g.addColorStop(1,i%2?'#76c900':'#5da800');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
