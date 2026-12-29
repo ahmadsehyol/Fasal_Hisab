@@ -7,15 +7,15 @@
 *{box-sizing:border-box}
 body{font-family:sans-serif;background:linear-gradient(#1b5e20,#0d3311);color:#fff;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden}
 h1{font-size:23px;margin:9px 4px 4px 102px;text-align:left;text-shadow:2px 2px 4px #000;white-space:nowrap}
-h3{margin:5px auto;font-size:16px;background:rgba(0,0,0,.35);width:fit-content;padding:5px 16px;border-radius:20px}
+h3{margin:5px auto;font-size:15px;background:rgba(0,0,0,.35);width:fit-content;padding:5px 14px;border-radius:20px}
 canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px)}
 button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:#fff;box-shadow:0 4px 0 #999}
 button:active{background:#ffeb3b}
 #dots{position:absolute;top:6px;left:8px;width:auto;height:42px;padding:0 14px;border-radius:22px;font-size:17px;font-weight:bold;z-index:10}
-.panel{display:none;position:absolute;left:8px;top:56px;z-index:9;background:rgba(0,0,0,.9);padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:230px}
+.panel{display:none;position:absolute;left:8px;top:56px;z-index:9;background:rgba(0,0,0,.9);padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:240px}
 .panel button{font-size:16px;font-weight:bold;width:100%;height:auto;padding:11px;margin:4px 0}
 .sub{display:none;background:rgba(255,255,255,.12);border-radius:12px;padding:5px}
-.sub button{font-size:15px;width:auto;padding:9px 14px}
+.sub button{font-size:15px;width:auto;padding:9px 12px}
 #restart{background:#ff9800;color:#fff}
 #msg{display:none;position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#c62828;padding:7px 16px;border-radius:20px;font-weight:bold;z-index:11}
 #pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center}
@@ -36,13 +36,18 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <div class="panel" id="settingPanel">
 <button id="restart" onclick="restartGame()">🔄 Restart</button>
 <button onclick="kholoLB()">🏆 Leaderboard</button>
+<button id="levelBtn" onclick="toggleSub('levelSub')">🎮 Level: Auto ▾</button>
+<div class="sub" id="levelSub">
+<button onclick="setLevel('auto')">🔄 Auto</button>
+<button onclick="setLevel(1)">1</button><button onclick="setLevel(2)">2</button><button onclick="setLevel(3)">3</button><button onclick="setLevel(4)">4</button><button onclick="setLevel(5)">5</button>
+</div>
 <button id="musicBtn" onclick="toggleSub('musicSub')">🎵 Music: On ▾</button>
 <div class="sub" id="musicSub"><button onclick="setMusic(true)">✅ On</button><button onclick="setMusic(false)">🔇 Off</button></div>
 <button id="speedBtn" onclick="toggleSub('speedSub')">⚡ Speed: 🚶 Normal ▾</button>
 <div class="sub" id="speedSub"><button onclick="setSpeed(300,'🐢 Slow')">🐢 Slow</button><button onclick="setSpeed(200,'🚶 Normal')">🚶 Normal</button><button onclick="setSpeed(110,'🚀 Fast')">🚀 Fast</button></div>
 </div>
 <h1>🐍 Sehyol Snake Game</h1>
-<h3>⭐ Score: <span id="score">0</span> 🏆 High Score: <span id="record">0</span></h3>
+<h3>🎮 Level: <span id="level">1</span> ⭐ <span id="score">0</span> 🏆 <span id="record">0</span></h3>
 <canvas id="game" width="320" height="320"></canvas>
 <div id="pad">
 <button class="khali"></button><button onclick="moveSnake(0,-1)">⬆️</button><button class="khali"></button>
@@ -51,6 +56,7 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 </div>
 <div id="parda"><div class="dabba">
 <h2 id="dabbaTitle">Game Khatam!</h2>
+<div>🎮 Level: <b id="dabbaLevel">1</b></div>
 <div>⭐ Score: <b id="dabbaScore">0</b></div>
 <div>🏆 High Score: <b id="dabbaRecord">0</b></div>
 <input id="lbName" maxlength="20" placeholder="Apna naam likho" oninput="naamSave()">
@@ -66,29 +72,43 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,khaye=0,golden=null,goldenTime=0;
+let levelChoice=localStorage.getItem('levelChoice')||'auto',level=levelChoice=='auto'?1:+levelChoice;
 let record=+localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
+levelBtn.innerText='🎮 Level: '+(levelChoice=='auto'?'Auto':levelChoice)+' ▾';
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
+function deewarein(l){let w=[];
+if(l==1)w=[[3,3],[12,3],[3,12],[12,12]];
+if(l==2){for(let i=3;i<=6;i++)w.push([8,i]);for(let i=9;i<=12;i++)w.push([8,i])}
+if(l==3){for(let i=3;i<=6;i++){w.push([i,4]);w.push([i,11])}for(let i=9;i<=12;i++){w.push([i,4]);w.push([i,11])}}
+if(l==4){for(let i=5;i<=10;i++){if(i!=7&&i!=8)w.push([i,5]);if(i!=7&&i!=8)w.push([i,10])}for(let i=6;i<=9;i++){w.push([5,i]);w.push([10,i])}}
+if(l==5){for(let i=2;i<=6;i++)w.push([i,3]);for(let i=9;i<=13;i++)w.push([i,3]);for(let i=2;i<=6;i++)w.push([i,12]);for(let i=9;i<=13;i++)w.push([i,12]);for(let i=6;i<=9;i++){w.push([3,i]);w.push([12,i])}}
+return w.map(a=>({x:a[0],y:a[1]}))}
+let walls=deewarein(level);
+function deewarPar(p){return walls.some(w=>w.x==p.x&&w.y==p.y)}
+function setLevel(v){levelChoice=v;localStorage.setItem('levelChoice',v);level=v=='auto'?1:v;walls=deewarein(level);levelBtn.innerText='🎮 Level: '+(v=='auto'?'Auto':v)+' ▾';levelSub.style.display='none';document.getElementById('level').innerText=level;if(!playing)reset()}
 function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&window.lbSave)lbSave(score)}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
-function dikhaDabba(t){dabbaTitle.innerText=t;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
+function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
 function bandDabba(){parda.style.display='none'}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbParda.style.display='block';if(window.lbLoad)lbLoad()}
 function bandLB(){naamSave2();lbParda.style.display='none'}
 function togglePanel(){if(playing&&!paused){msg.style.display='block';setTimeout(()=>msg.style.display='none',1500);return}settingPanel.style.display=settingPanel.style.display=='block'?'none':'block'}
-function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display='none'}
-function toggleSub(id){let s=document.getElementById(id),k=s.style.display=='block';musicSub.style.display=speedSub.style.display='none';s.style.display=k?'none':'block'}
+function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display=levelSub.style.display='none'}
+function toggleSub(id){let s=document.getElementById(id),k=s.style.display=='block';musicSub.style.display=speedSub.style.display=levelSub.style.display='none';s.style.display=k?'none':'block'}
 let audio=null;
 function beep(f,t,d,v){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v||.08,audio.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d+t);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+d);o.stop(audio.currentTime+d+t)}
 let musicOn=true,bgTimer=null,noteNo=0,dhun=[262,330,392,523,392,330,294,349,440,349,294,247,262,330,392,330];
 function bgStart(){if(!musicOn||bgTimer)return;bgTimer=setInterval(()=>{beep(dhun[noteNo++%16],.22,0,.03)},260)}
 function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
 function setMusic(on){musicOn=on;musicBtn.innerText=on?'🎵 Music: On ▾':'🔇 Music: Off ▾';musicSub.style.display='none';if(on&&playing&&!paused)bgStart();else bgStop()}
-function reset(){snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};score=0;khaye=0;golden=null;document.getElementById('score').innerText=0;drawBoard()}
+function reset(){level=levelChoice=='auto'?1:+levelChoice;walls=deewarein(level);document.getElementById('level').innerText=level;snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;document.getElementById('score').innerText=0;drawBoard()}
 function moveSnake(a,b){let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
-function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
+function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(snake.some(s=>s.x==p.x&&s.y==p.y)||deewarPar(p));return p}
+function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||deewarPar(golden)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
 function drawBoard(){
 x.fillStyle='#388e3c';x.fillRect(0,0,320,320);
+walls.forEach(w=>{x.fillStyle='#8d5524';x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle='#5d3a1a';x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()});
 x.font='19px serif';x.fillText('🌾',food.x*20,food.y*20+17);
 if(golden){x.fillStyle=Math.floor(Date.now()/250)%2?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18)}
 for(let i=snake.length-1;i>=0;i--){let s=snake[i],cx=s.x*20+10,cy=s.y*20+10,r=i==0?12:11-i/snake.length*5,g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);g.addColorStop(0,'#eaff7a');g.addColorStop(1,i%2?'#76c900':'#5da800');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
@@ -98,13 +118,15 @@ function draw(){
 if(golden&&Date.now()>goldenTime)golden=null;
 if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
 let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
-if(snake.some(s=>s.x==head.x&&s.y==head.y)){clearInterval(timer);timer=null;bgStop();playing=paused=false;power.innerText='▶️';
+if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=false;power.innerText='▶️';
 lbMsg.innerText=localStorage.getItem('playerName')?'Score leaderboard par bhej raha hoon...':'Naam likho, score khud chala jayega';
 if(score>0&&localStorage.getItem('playerName')&&window.lbSave)lbSave(score);
 if(score>record){record=score;localStorage.setItem('sehyolRecord',score);document.getElementById('record').innerText=record;beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
 else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
 snake.unshift(head);let khaya=false;
-if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;document.getElementById('score').innerText=score;do{food={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(snake.some(s=>s.x==food.x&&s.y==food.y));if(khaye%5==0&&!golden)goldenBanao()}
+if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;document.getElementById('score').innerText=score;food=khaliJagah();
+if(levelChoice=='auto'&&khaye%14==0&&level<5){level++;walls=deewarein(level);document.getElementById('level').innerText=level;if(deewarPar(food))food=khaliJagah();beep(659,.12,.1);beep(880,.12,.22);beep(1174,.3,.34);msg.innerText='🎉 Level '+level;msg.style.display='block';setTimeout(()=>{msg.style.display='none';msg.innerText='⏸️ Pehle game roko'},1500)}
+if(khaye%5==0&&!golden)goldenBanao()}
 if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);beep(1568,.25,.18);khaya=true;golden=null;score+=50;document.getElementById('score').innerText=score}
 if(!khaya)snake.pop();drawBoard()}
 function startGame(){bandPanel();bandDabba();bandLB();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();
