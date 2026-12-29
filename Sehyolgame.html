@@ -7,9 +7,9 @@
 <style>
 *{box-sizing:border-box}
 body{font-family:sans-serif;background:linear-gradient(#1b5e20,#0d3311);color:white;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden;position:relative}
-h1{font-size:24px;margin:8px 4px 4px 118px;text-align:left;text-shadow:2px 2px 4px #000;white-space:nowrap}
-h3{margin:5px auto;font-size:17px;line-height:1.5;background:rgba(0,0,0,.35);width:fit-content;padding:5px 22px;border-radius:18px}
-canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,285px);height:min(92vw,285px);box-shadow:0 6px 16px rgba(0,0,0,.6)}
+h1{font-size:23px;margin:9px 4px 4px 118px;text-align:left;text-shadow:2px 2px 4px #000;white-space:nowrap}
+h3{margin:5px auto;font-size:16px;background:rgba(0,0,0,.35);width:fit-content;padding:5px 16px;border-radius:20px}
+canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px);box-shadow:0 6px 16px rgba(0,0,0,.6)}
 button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:white;box-shadow:0 4px 0 #9e9e9e}
 button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9e9e9e}
 #dots{position:absolute;top:6px;left:8px;width:auto;height:42px;padding:0 14px;border-radius:22px;font-size:17px;font-weight:bold;z-index:10}
@@ -20,9 +20,14 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 #restart{background:#ff9800;color:white}
 #msg{display:none;position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#c62828;padding:7px 16px;border-radius:20px;font-weight:bold;z-index:11;white-space:nowrap}
 #pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center}
-#pad button{width:74px;height:50px}
+#pad button{width:74px;height:52px}
 #power{background:#ffeb3b;font-size:26px;font-weight:bold}
 .khali{visibility:hidden}
+#parda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+#dabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white;color:#222;width:270px;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#dabba h2{margin:0 0 12px;font-size:24px}
+#dabba div{font-size:19px;margin:6px 0}
+#okBtn{width:100%;height:auto;padding:12px;font-size:18px;font-weight:bold;background:#2e7d32;color:white;border-radius:14px;margin-top:14px;box-shadow:0 4px 0 #1b5e20}
 </style>
 </head>
 <body>
@@ -46,8 +51,8 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 </div>
 </div>
 
-<h1>🐍 Sehyol Snake</h1>
-<h3>⭐ Score: <span id="score">0</span><br>🏆 High Score: <span id="record">0</span></h3>
+<h1>🐍 Sehyol Snake Game</h1>
+<h3>⭐ Score: <span id="score">0</span> &nbsp; 🏆 High Score: <span id="record">0</span></h3>
 
 <canvas id="game" width="320" height="320"></canvas>
 
@@ -63,6 +68,15 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 <button class="khali"></button>
 </div>
 
+<div id="parda">
+<div id="dabba">
+<h2 id="dabbaTitle">Game Khatam!</h2>
+<div>⭐ Score: <b id="dabbaScore">0</b></div>
+<div>🏆 High Score: <b id="dabbaRecord">0</b></div>
+<button id="okBtn" onclick="bandDabba()">OK</button>
+</div>
+</div>
+
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score=0,timer=null,ms=200;
@@ -70,6 +84,14 @@ let playing=false,paused=false;
 let khaye=0,golden=null,goldenTime=0;
 let record=localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
+
+function dikhaDabba(title){
+ document.getElementById('dabbaTitle').innerText=title;
+ document.getElementById('dabbaScore').innerText=score;
+ document.getElementById('dabbaRecord').innerText=record;
+ document.getElementById('parda').style.display='block';
+}
+function bandDabba(){document.getElementById('parda').style.display='none'}
 
 function togglePanel(){
  if(playing&&!paused){
@@ -187,8 +209,9 @@ function draw(){
    clearInterval(timer);timer=null;bgStop();playing=false;paused=false;
    if(score>record){record=score;localStorage.setItem('sehyolRecord',score);
      document.getElementById('record').innerText=record;recordSound();
-     setTimeout(()=>alert('🎉 Naya High Score: '+score),600)}
-   else{overSound();setTimeout(()=>alert('Game Khatam! Score: '+score+' High Score: '+record),600)}
+     setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
+   else{overSound();
+     setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}
    document.getElementById('power').innerText='▶️';
    return;
  }
@@ -209,7 +232,7 @@ function draw(){
  drawBoard();
 }
 function startGame(){
- bandPanel();
+ bandPanel();bandDabba();
  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
  audio.resume();
  if(!playing){
