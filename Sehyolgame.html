@@ -6,23 +6,25 @@
 <title>Sehyol Snake Game</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:sans-serif;background:#1b5e20;color:white;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden}
-h1{font-size:24px;margin:4px}
-h3{margin:4px;font-size:17px}
-canvas{background:#000;border:3px solid white;border-radius:10px;width:min(92vw,300px);height:min(92vw,300px)}
-button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:12px;background:white}
-button:active{background:#ffeb3b}
-.speed{font-size:14px;width:auto;height:auto;padding:7px 10px}
-#start{background:#ffeb3b;font-size:17px;font-weight:bold;width:auto;height:auto;padding:8px 16px}
+body{font-family:sans-serif;background:linear-gradient(#1b5e20,#0d3311);color:white;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden}
+h1{font-size:27px;margin:4px;text-shadow:2px 2px 4px #000}
+h3{margin:5px auto;font-size:16px;background:rgba(0,0,0,.35);width:fit-content;padding:5px 16px;border-radius:20px}
+canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px);box-shadow:0 6px 16px rgba(0,0,0,.6)}
+button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:white;box-shadow:0 4px 0 #9e9e9e}
+button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9e9e9e}
+.speed{font-size:14px;width:auto;height:auto;padding:7px 10px;border-radius:12px}
+#start{background:#ffeb3b;font-size:17px;font-weight:bold;width:auto;height:auto;padding:8px 16px;border-radius:12px}
+#restart{background:#ff9800;color:white;font-size:17px;font-weight:bold;width:auto;height:auto;padding:8px 16px;border-radius:12px}
 </style>
 </head>
 <body>
 <h1>🐍 Sehyol Snake Game</h1>
-<h3>Score: <span id="score">0</span> | 🏆 Record: <span id="record">0</span></h3>
+<h3>⭐ Score: <span id="score">0</span> &nbsp; 🏆 Record: <span id="record">0</span></h3>
 <button class="speed" onclick="setSpeed(300)">🐢 Slow</button>
 <button class="speed" onclick="setSpeed(200)">🚶 Normal</button>
 <button class="speed" onclick="setSpeed(110)">🚀 Fast</button>
 <button id="start" onclick="startGame()">▶️ Start</button>
+<button id="restart" onclick="restartGame()">🔄 Restart</button>
 <button class="speed" id="musicBtn" onclick="toggleMusic()">🎵 Music: On</button>
 <br>
 <canvas id="game" width="320" height="320"></canvas>
@@ -53,7 +55,6 @@ function overSound(){beep(400,0.2,0);beep(300,0.2,0.18);beep(180,0.35,0.36)}
 function recordSound(){beep(523,0.15,0);beep(659,0.15,0.14);beep(784,0.15,0.28);beep(1046,0.35,0.42)}
 function startSound(){beep(500,0.12,0);beep(500,0.12,0.25);beep(500,0.12,0.5);beep(1000,0.35,0.75)}
 
-// Background music
 let musicOn=true,bgTimer=null,noteNo=0;
 let dhun=[262,330,392,523,392,330,294,349,440,349,294,247,262,330,392,330];
 function bgStart(){
@@ -78,9 +79,31 @@ function moveSnake(a,b){
  if(queue.length<3)queue.push([a,b]);
 }
 function drawBoard(){
- x.fillStyle='black';x.fillRect(0,0,320,320);
- x.font='18px serif';x.fillText('🌾',food.x*20,food.y*20+16);
- snake.forEach((s,i)=>{x.fillStyle=i==0?'#ccff00':'#76ff03';x.fillRect(s.x*20+1,s.y*20+1,18,18)});
+ for(let i=0;i<16;i++)for(let j=0;j<16;j++){
+  x.fillStyle=(i+j)%2?'#2e7d32':'#388e3c';
+  x.fillRect(i*20,j*20,20,20);
+ }
+ x.font='19px serif';x.fillText('🌾',food.x*20,food.y*20+17);
+ for(let i=snake.length-1;i>=0;i--){
+  let s=snake[i],cx=s.x*20+10,cy=s.y*20+10;
+  let r=i==0?12:11-(i/snake.length)*5;
+  let g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);
+  g.addColorStop(0,'#eaff7a');g.addColorStop(1,i%2?'#76c900':'#5da800');
+  x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+  if(i==0){
+   x.strokeStyle='#e53935';x.lineWidth=3;x.lineCap='round';x.beginPath();
+   x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();
+   let px=dy,py=dx;
+   [-1,1].forEach(k=>{
+    x.fillStyle='rgba(255,138,171,.8)';x.beginPath();
+    x.arc(cx+px*8*k,cy+py*8*k,3,0,7);x.fill();
+    let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;
+    x.fillStyle='white';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();
+    x.fillStyle='black';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill();
+    x.fillStyle='white';x.beginPath();x.arc(ex+dx*2-1,ey+dy*2-1,0.9,0,7);x.fill();
+   });
+  }
+ }
 }
 function draw(){
  if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
@@ -110,6 +133,10 @@ function startGame(){
  document.getElementById('start').innerText='🐍 Chal Rahi Hai';
  timer=setInterval(draw,ms);
  setTimeout(bgStart,1100);
+}
+function restartGame(){
+ clearInterval(timer);timer=null;bgStop();
+ startGame();
 }
 function setSpeed(v){ms=v;if(timer){clearInterval(timer);timer=setInterval(draw,ms)}}
 let sx,sy;
