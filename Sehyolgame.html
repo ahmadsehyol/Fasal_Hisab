@@ -19,17 +19,17 @@ button:active{background:#ffeb3b}
 <body>
 <h1>🐍 Sehyol Snake Game</h1>
 <h3>Score: <span id="score">0</span> | 🏆 Record: <span id="record">0</span></h3>
-<button class="speed" onclick="speed(300)">🐢 Slow</button>
-<button class="speed" onclick="speed(200)">🚶 Normal</button>
-<button class="speed" onclick="speed(110)">🚀 Fast</button>
+<button class="speed" onclick="setSpeed(300)">🐢 Slow</button>
+<button class="speed" onclick="setSpeed(200)">🚶 Normal</button>
+<button class="speed" onclick="setSpeed(110)">🚀 Fast</button>
 <button id="start" onclick="startGame()">▶️ Start</button>
 <br>
 <canvas id="game" width="320" height="320"></canvas>
 <br>
-<button ontouchstart="dir(0,-1);return false" onclick="dir(0,-1)">⬆️</button><br>
-<button ontouchstart="dir(-1,0);return false" onclick="dir(-1,0)">⬅️</button>
-<button ontouchstart="dir(0,1);return false" onclick="dir(0,1)">⬇️</button>
-<button ontouchstart="dir(1,0);return false" onclick="dir(1,0)">➡️</button>
+<button ontouchstart="moveSnake(0,-1);return false" onclick="moveSnake(0,-1)">⬆️</button><br>
+<button ontouchstart="moveSnake(-1,0);return false" onclick="moveSnake(-1,0)">⬅️</button>
+<button ontouchstart="moveSnake(0,1);return false" onclick="moveSnake(0,1)">⬇️</button>
+<button ontouchstart="moveSnake(1,0);return false" onclick="moveSnake(1,0)">➡️</button>
 
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
@@ -40,7 +40,7 @@ function reset(){
  snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];
  food={x:12,y:8};score=0;document.getElementById('score').innerText=0;drawBoard();
 }
-function dir(a,b){
+function moveSnake(a,b){
  let last=queue.length?queue[queue.length-1]:[dx,dy];
  if(last[0]==-a&&last[1]==-b)return;
  if(last[0]==a&&last[1]==b)return;
@@ -74,13 +74,13 @@ function startGame(){
  document.getElementById('start').innerText='🐍 Chal Rahi Hai';
  timer=setInterval(draw,ms);
 }
-function speed(v){ms=v;if(timer){clearInterval(timer);timer=setInterval(draw,ms)}}
+function setSpeed(v){ms=v;if(timer){clearInterval(timer);timer=setInterval(draw,ms)}}
 let sx,sy;
 c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
 c.addEventListener('touchend',e=>{
  let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;
  if(Math.abs(ex)<20&&Math.abs(ey)<20)return;
- if(Math.abs(ex)>Math.abs(ey))dir(ex>0?1:-1,0);else dir(0,ey>0?1:-1);
+ if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1);
 });
 reset();
 </script>
