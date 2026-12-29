@@ -115,4 +115,20 @@ function restartGame(){clearInterval(timer);timer=null;bgStop();playing=paused=f
 function setSpeed(v,n){ms=v;speedBtn.innerText='⚡ Speed: '+n+' ▾';speedSub.style.display='none';if(playing&&!paused){clearInterval(timer);timer=setInterval(draw,ms)}}
 let sx,sy;
 c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
-c.addEventListener('touchend',e=>{let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;if(Math.abs(ex)<20
+c.addEventListener('touchend',e=>{let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;if(Math.abs(ex)<20&&Math.abs(ey)<20)return;if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1)});
+reset();
+if(!localStorage.getItem('playerName'))lbParda.style.display='block';
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,addDoc,getDocs,query,orderBy,limit,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyDxH_pj0dK1P-oJsaTpvCK9OnU4JUoE_6E",authDomain:"sehyol-snake-game.firebaseapp.com",projectId:"sehyol-snake-game",storageBucket:"sehyol-snake-game.firebasestorage.app",messagingSenderId:"550521328308",appId:"1:550521328308:web:69f9d30b153f8de23cfde1"}));
+function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('time khatam')),10000))])}
+window.lbLoad=async()=>{try{let s=await timeout(getDocs(query(collection(db,'scores'),orderBy('score','desc'),limit(10))));lbList.innerHTML='';if(s.empty)lbList.innerHTML='<li>Abhi koi score nahi</li>';s.forEach(d=>{let li=document.createElement('li');li.textContent=d.data().name+' - '+d.data().score;lbList.appendChild(li)})}catch(e){lbList.innerHTML='<li>Nahi khula: '+e.message+'</li>'}};
+window.lbSave=async s=>{let name=(localStorage.getItem('playerName')||'').trim();if(!name||!s)return;lbMsg.innerText='Score bhej raha hoon...';
+try{await timeout(addDoc(collection(db,'scores'),{name:name,score:Number(s),createdAt:serverTimestamp()}));lbMsg.innerText='Score leaderboard par chala gaya ✅';lbLoad()}
+catch(e){lbMsg.innerText='Score nahi gaya ❌ '+e.message;let p=JSON.parse(localStorage.getItem('pendingScores')||'[]');p.push({name:name,score:Number(s)});localStorage.setItem('pendingScores',JSON.stringify(p))}};
+async function sendPending(){let p=[];try{p=JSON.parse(localStorage.getItem('pendingScores')||'[]')}catch(e){}if(!p.length)return;localStorage.removeItem('pendingScores');for(let a of p){try{await timeout(addDoc(collection(db,'scores'),{name:a.name,score:Number(a.score),createdAt:serverTimestamp()}))}catch(e){}}lbLoad()}
+addEventListener('online',sendPending);sendPending();lbLoad();
+</script>
+</body></html>
