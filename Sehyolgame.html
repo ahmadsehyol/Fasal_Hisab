@@ -57,7 +57,7 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
-let snake,dx,dy,queue,food,score,timer=null,ms=200;
+let snake,dx,dy,queue,food,score=0,timer=null,ms=200;
 let playing=false,paused=false;
 let khaye=0,golden=null,goldenTime=0;
 let record=localStorage.getItem('sehyolRecord')||0;
@@ -116,7 +116,6 @@ function moveSnake(a,b){
  if(queue.length<3)queue.push([a,b]);
 }
 function goldenBanao(){
- // board ke beech mein, saanp aur aam dane se alag jagah
  do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}
  while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||(food.x==golden.x&&food.y==golden.y));
  goldenTime=Date.now()+6000;
@@ -166,11 +165,13 @@ function draw(){
  let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
  if(snake.some(s=>s.x==head.x&&s.y==head.y)){
    clearInterval(timer);timer=null;bgStop();playing=false;paused=false;
+   // score 0 NAHI karna, upar khara rahega
    if(score>record){record=score;localStorage.setItem('sehyolRecord',score);
      document.getElementById('record').innerText=record;recordSound();
      setTimeout(()=>alert('🎉 Naya High Score: '+score),600)}
    else{overSound();setTimeout(()=>alert('Game Khatam! Score: '+score+' High Score: '+record),600)}
-   document.getElementById('power').innerText='▶️';reset();return;
+   document.getElementById('power').innerText='▶️';
+   return;
  }
  snake.unshift(head);
  let khaya=false;
@@ -199,7 +200,6 @@ function startGame(){
   setTimeout(()=>{if(playing&&!paused)bgStart()},1100);
  }else if(!paused){
   paused=true;clearInterval(timer);timer=null;bgStop();
-  if(golden)goldenTime+=0;
   document.getElementById('power').innerText='▶️';
   drawBoard();
  }else{
