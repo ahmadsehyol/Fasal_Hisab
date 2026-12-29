@@ -93,8 +93,8 @@ function levelDikhao(){document.getElementById('level').innerText=level==0?(char
 function setMode(m){
 if(m=='sada'){levelChoice='none';level=0;charo=false;modeBtn.innerText='🎮 Game Mode: Free Mode ▾'}
 else if(m=='sadaDeewar'){levelChoice='none';level=0;charo=true;modeBtn.innerText='🎮 Game Mode: Wall Mode ▾'}
-else if(m=='auto'){levelChoice='auto';level=1;charo=true;modeBtn.innerText='🎮 Game Mode: Auto Level ▾'}
-else{levelChoice=m;level=m;charo=true;modeBtn.innerText='🎮 Game Mode: Level '+m+' ▾'}
+else if(m=='auto'){levelChoice='auto';level=1;charo=false;modeBtn.innerText='🎮 Game Mode: Auto Level ▾'}
+else{levelChoice=m;level=m;charo=false;modeBtn.innerText='🎮 Game Mode: Level '+m+' ▾'}
 walls=deewarein(level);modeSub.style.display='none';levelDikhao();if(!playing)reset()}
 function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&window.lbSave)lbSave(score)}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
