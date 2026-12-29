@@ -12,12 +12,13 @@ h3{margin:5px auto;font-size:16px;background:rgba(0,0,0,.35);width:fit-content;p
 canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px);box-shadow:0 6px 16px rgba(0,0,0,.6)}
 button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:white;box-shadow:0 4px 0 #9e9e9e}
 button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9e9e9e}
-.top{font-size:15px;font-weight:bold;width:auto;height:auto;padding:9px 13px;border-radius:12px}
-#start{background:#ffeb3b}
+.top{font-size:16px;font-weight:bold;width:auto;height:auto;padding:10px 16px;border-radius:12px}
+#start{background:#ffeb3b;min-width:110px}
 #restart{background:#ff9800;color:white}
 #bar{position:relative}
-.panel{display:none;position:absolute;left:50%;transform:translateX(-50%);top:48px;z-index:5;background:rgba(0,0,0,.85);padding:8px;border-radius:14px;border:2px solid #a5d6a7;white-space:nowrap}
-.panel button{font-size:15px;width:auto;height:auto;padding:9px 13px;border-radius:12px}
+.panel{display:none;position:absolute;left:50%;transform:translateX(-50%);top:52px;z-index:5;background:rgba(0,0,0,.88);padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:270px}
+.panel p{margin:6px 0 2px;font-weight:bold}
+.panel button{font-size:15px;width:auto;height:auto;padding:9px 12px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -27,13 +28,12 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 <div id="bar">
 <button class="top" id="start" onclick="startGame()">▶️ Start</button>
 <button class="top" id="restart" onclick="restartGame()">🔄 Restart</button>
-<button class="top" onclick="togglePanel('settingPanel')">⚙️ Setting</button>
-<button class="top" id="speedBtn" onclick="togglePanel('speedPanel')">🚶 Speed ▾</button>
+<button class="top" onclick="togglePanel()">⚙️ Setting</button>
 
 <div class="panel" id="settingPanel">
+<p>🎵 Music</p>
 <button id="musicBtn" onclick="toggleMusic()">🎵 Music: On</button>
-</div>
-<div class="panel" id="speedPanel">
+<p>⚡ Speed: <span id="speedNaam">🚶 Normal</span></p>
 <button onclick="setSpeed(300,'🐢 Slow')">🐢 Slow</button>
 <button onclick="setSpeed(200,'🚶 Normal')">🚶 Normal</button>
 <button onclick="setSpeed(110,'🚀 Fast')">🚀 Fast</button>
@@ -50,20 +50,15 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score,timer=null,ms=200;
+let playing=false,paused=false;
 let record=localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
 
-function togglePanel(id){
- let p=document.getElementById(id);
- let khula=p.style.display=='block';
- document.getElementById('settingPanel').style.display='none';
- document.getElementById('speedPanel').style.display='none';
- p.style.display=khula?'none':'block';
+function togglePanel(){
+ let p=document.getElementById('settingPanel');
+ p.style.display=p.style.display=='block'?'none':'block';
 }
-function bandPanel(){
- document.getElementById('settingPanel').style.display='none';
- document.getElementById('speedPanel').style.display='none';
-}
+function bandPanel(){document.getElementById('settingPanel').style.display='none'}
 
 let audio=null;
 function beep(freq,time,delay,vol){
@@ -90,7 +85,7 @@ function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
 function toggleMusic(){
  musicOn=!musicOn;
  document.getElementById('musicBtn').innerText=musicOn?'🎵 Music: On':'🔇 Music: Off';
- if(musicOn&&timer)bgStart();else bgStop();
+ if(musicOn&&playing&&!paused)bgStart();else bgStop();
 }
 
 function reset(){
@@ -129,17 +124,22 @@ function drawBoard(){
    });
   }
  }
+ if(paused){
+  x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);
+  x.fillStyle='white';x.font='bold 34px sans-serif';x.textAlign='center';
+  x.fillText('⏸️ Ruki Hui',160,165);x.textAlign='left';
+ }
 }
 function draw(){
  if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
  let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
  if(snake.some(s=>s.x==head.x&&s.y==head.y)){
-   clearInterval(timer);timer=null;bgStop();
+   clearInterval(timer);timer=null;bgStop();playing=false;paused=false;
    if(score>record){record=score;localStorage.setItem('sehyolRecord',score);
      document.getElementById('record').innerText=record;recordSound();
      setTimeout(()=>alert('🎉 Naya Record! Score: '+score),600)}
    else{overSound();setTimeout(()=>alert('Game Khatam! Score: '+score+' Record: '+record),600)}
-   document.getElementById('start').innerText='▶️ Dobara';reset();return;
+   document.getElementById('start').innerText='▶️ Start';reset();return;
  }
  snake.unshift(head);
  if(head.x==food.x&&head.y==food.y){
@@ -152,23 +152,34 @@ function draw(){
 }
 function startGame(){
  bandPanel();
- if(timer)return;
  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
- audio.resume();startSound();
- reset();
- document.getElementById('start').innerText='🐍 Chal Rahi Hai';
- timer=setInterval(draw,ms);
- setTimeout(bgStart,1100);
+ audio.resume();
+ if(!playing){
+  // nayi game shuru
+  startSound();reset();playing=true;paused=false;
+  document.getElementById('start').innerText='⏸️ Stop';
+  timer=setInterval(draw,ms);
+  setTimeout(()=>{if(playing&&!paused)bgStart()},1100);
+ }else if(!paused){
+  // roko
+  paused=true;clearInterval(timer);timer=null;bgStop();
+  document.getElementById('start').innerText='▶️ Run';
+  drawBoard();
+ }else{
+  // dobara chalao
+  paused=false;beep(800,0.1,0);
+  document.getElementById('start').innerText='⏸️ Stop';
+  timer=setInterval(draw,ms);bgStart();drawBoard();
+ }
 }
 function restartGame(){
- clearInterval(timer);timer=null;bgStop();
+ clearInterval(timer);timer=null;bgStop();playing=false;paused=false;
  startGame();
 }
 function setSpeed(v,naam){
  ms=v;
- document.getElementById('speedBtn').innerText=naam+' ▾';
- bandPanel();
- if(timer){clearInterval(timer);timer=setInterval(draw,ms)}
+ document.getElementById('speedNaam').innerText=naam;
+ if(playing&&!paused){clearInterval(timer);timer=setInterval(draw,ms)}
 }
 let sx,sy;
 c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
