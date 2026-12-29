@@ -162,7 +162,7 @@ if(!localStorage.getItem('playerName'))lbParda.style.display='block';
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,addDoc,getDocs,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const db=getFirestore(initializeApp({apiKey:"AIzaSyDxH_pj0dK1P-oJsaTpvCK9OnU4JUoE_6E",authDomain:"sehyol-snake-game.firebaseapp.com",projectId:"sehyol-snake-game",storageBucket:"sehyol-snake-game.firebasestorage.app",messagingSenderId:"550521328308",appId:"1:550521328308:web:69f9d30b153f8de23cfde1"}));
+const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
 let abMode='free';
 function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('time khatam')),10000))])}
 window.lbLoad=async(m)=>{abMode=m||abMode;lbList.innerHTML='<li>Load ho raha hai...</li>';try{let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',abMode))));let arr=[];s.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>b.score-a.score);arr=arr.slice(0,10);lbList.innerHTML='';if(!arr.length)lbList.innerHTML='<li>Abhi koi score nahi</li>';arr.forEach(a=>{let li=document.createElement('li');li.textContent=a.name+' - '+a.score;lbList.appendChild(li)})}catch(e){lbList.innerHTML='<li>Nahi khula: '+e.message+'</li>'}};
