@@ -36,16 +36,14 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <div class="panel" id="settingPanel">
 <button id="restart" onclick="restartGame()">🔄 Restart</button>
 <button onclick="kholoLB()">🏆 Leaderboard</button>
-<button id="levelBtn" onclick="toggleSub('levelSub')">🎮 Level: Baghair ▾</button>
+<button id="levelBtn" onclick="toggleSub('levelSub')">🎮 Level ▾</button>
 <div class="sub" id="levelSub">
 <button onclick="setLevel('auto')">🔄 Auto</button>
-<button onclick="setLevel('none')">🚫 Baghair Level</button>
 <button onclick="setLevel(1)">1</button><button onclick="setLevel(2)">2</button><button onclick="setLevel(3)">3</button><button onclick="setLevel(4)">4</button><button onclick="setLevel(5)">5</button>
 </div>
-<button id="wallBtn" onclick="toggleSub('wallSub')">🧱 Deewar Out: On ▾</button>
-<div class="sub" id="wallSub"><button onclick="setWall(true)">✅ On</button><button onclick="setWall(false)">🔇 Off</button></div>
-<button id="charoBtn" onclick="toggleSub('charoSub')">🧱 Charo Deewar: Off ▾</button>
-<div class="sub" id="charoSub"><button onclick="setCharo(true)">✅ On</button><button onclick="setCharo(false)">🔇 Off</button></div>
+<button id="baghairBtn" onclick="setLevel('none')">🚫 Baghair Level ✅</button>
+<button id="charoBtn" onclick="toggleSub('charoSub')">🧱 Charo Deewar: Na Out ▾</button>
+<div class="sub" id="charoSub"><button onclick="setCharo(true)">💀 Out</button><button onclick="setCharo(false)">✅ Na Out</button></div>
 <button id="musicBtn" onclick="toggleSub('musicSub')">🎵 Music: On ▾</button>
 <div class="sub" id="musicSub"><button onclick="setMusic(true)">✅ On</button><button onclick="setMusic(false)">🔇 Off</button></div>
 <button id="speedBtn" onclick="toggleSub('speedSub')">⚡ Speed: 🚶 Normal ▾</button>
@@ -76,11 +74,10 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 </div></div>
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
-let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,wallOut=true,charo=false;
+let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false;
 let levelChoice='none',level=0;
 let record=+localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
-function levelNaam(){return levelChoice=='auto'?'Auto':levelChoice=='none'?'Baghair':levelChoice}
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
 function deewarein(l){let w=[];
 if(l==1)w=[[3,3],[12,3],[3,12],[12,12]];
@@ -93,9 +90,8 @@ let walls=[];
 function kinara(p){return charo&&(p.x==0||p.x==15||p.y==0||p.y==15)}
 function deewarPar(p){return kinara(p)||walls.some(w=>w.x==p.x&&w.y==p.y)}
 function levelDikhao(){document.getElementById('level').innerText=level==0?'Baghair':level}
-function setLevel(v){levelChoice=v;level=v=='auto'?1:v=='none'?0:v;walls=deewarein(level);levelBtn.innerText='🎮 Level: '+levelNaam()+' ▾';levelSub.style.display='none';levelDikhao();if(!playing)reset()}
-function setWall(on){wallOut=on;wallBtn.innerText=on?'🧱 Deewar Out: On ▾':'🧱 Deewar Out: Off ▾';wallSub.style.display='none'}
-function setCharo(on){charo=on;charoBtn.innerText=on?'🧱 Charo Deewar: On ▾':'🧱 Charo Deewar: Off ▾';charoSub.style.display='none';if(!playing)reset();else drawBoard()}
+function setLevel(v){levelChoice=v;level=v=='auto'?1:v=='none'?0:v;walls=deewarein(level);levelBtn.innerText=v=='none'?'🎮 Level ▾':'🎮 Level: '+(v=='auto'?'Auto':v)+' ▾';baghairBtn.innerText=v=='none'?'🚫 Baghair Level ✅':'🚫 Baghair Level';levelSub.style.display='none';levelDikhao();if(!playing)reset()}
+function setCharo(on){charo=on;charoBtn.innerText=on?'🧱 Charo Deewar: Out ▾':'🧱 Charo Deewar: Na Out ▾';charoSub.style.display='none';if(!playing)reset();else drawBoard()}
 function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&window.lbSave)lbSave(score)}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
 function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=level==0?'Baghair':level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
@@ -103,8 +99,8 @@ function bandDabba(){parda.style.display='none'}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbParda.style.display='block';if(window.lbLoad)lbLoad()}
 function bandLB(){naamSave2();lbParda.style.display='none'}
 function togglePanel(){if(playing&&!paused&&!wait){msg.style.display='block';setTimeout(()=>msg.style.display='none',1500);return}settingPanel.style.display=settingPanel.style.display=='block'?'none':'block'}
-function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display=levelSub.style.display=wallSub.style.display=charoSub.style.display='none'}
-function toggleSub(id){let s=document.getElementById(id),k=s.style.display=='block';musicSub.style.display=speedSub.style.display=levelSub.style.display=wallSub.style.display=charoSub.style.display='none';s.style.display=k?'none':'block'}
+function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display=levelSub.style.display=charoSub.style.display='none'}
+function toggleSub(id){let s=document.getElementById(id),k=s.style.display=='block';musicSub.style.display=speedSub.style.display=levelSub.style.display=charoSub.style.display='none';s.style.display=k?'none':'block'}
 let audio=null;
 function beep(f,t,d,v){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v||.08,audio.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d+t);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+d);o.stop(audio.currentTime+d+t)}
 let musicOn=true,bgTimer=null,noteNo=0,dhun=[262,330,392,523,392,330,294,349,440,349,294,247,262,330,392,330];
@@ -131,7 +127,7 @@ if(wait||count>0)return;
 if(golden&&Date.now()>goldenTime)golden=null;
 if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
 let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
-if(snake.some(s=>s.x==head.x&&s.y==head.y)||kinara(head)||wallOut&&deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=wait=false;power.innerText='▶️';
+if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=wait=false;power.innerText='▶️';
 lbMsg.innerText=localStorage.getItem('playerName')?'Score leaderboard par bhej raha hoon...':'Naam likho, score khud chala jayega';
 if(score>0&&localStorage.getItem('playerName')&&window.lbSave)lbSave(score);
 if(score>record){record=score;localStorage.setItem('sehyolRecord',score);document.getElementById('record').innerText=record;beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
