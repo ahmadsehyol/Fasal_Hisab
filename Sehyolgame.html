@@ -12,21 +12,34 @@ h3{margin:5px auto;font-size:16px;background:rgba(0,0,0,.35);width:fit-content;p
 canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px);box-shadow:0 6px 16px rgba(0,0,0,.6)}
 button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:white;box-shadow:0 4px 0 #9e9e9e}
 button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9e9e9e}
-.speed{font-size:14px;width:auto;height:auto;padding:7px 10px;border-radius:12px}
-#start{background:#ffeb3b;font-size:17px;font-weight:bold;width:auto;height:auto;padding:8px 16px;border-radius:12px}
-#restart{background:#ff9800;color:white;font-size:17px;font-weight:bold;width:auto;height:auto;padding:8px 16px;border-radius:12px}
+.top{font-size:15px;font-weight:bold;width:auto;height:auto;padding:9px 13px;border-radius:12px}
+#start{background:#ffeb3b}
+#restart{background:#ff9800;color:white}
+#bar{position:relative}
+.panel{display:none;position:absolute;left:50%;transform:translateX(-50%);top:48px;z-index:5;background:rgba(0,0,0,.85);padding:8px;border-radius:14px;border:2px solid #a5d6a7;white-space:nowrap}
+.panel button{font-size:15px;width:auto;height:auto;padding:9px 13px;border-radius:12px}
 </style>
 </head>
 <body>
 <h1>🐍 Sehyol Snake Game</h1>
 <h3>⭐ Score: <span id="score">0</span> &nbsp; 🏆 Record: <span id="record">0</span></h3>
-<button class="speed" onclick="setSpeed(300)">🐢 Slow</button>
-<button class="speed" onclick="setSpeed(200)">🚶 Normal</button>
-<button class="speed" onclick="setSpeed(110)">🚀 Fast</button>
-<button id="start" onclick="startGame()">▶️ Start</button>
-<button id="restart" onclick="restartGame()">🔄 Restart</button>
-<button class="speed" id="musicBtn" onclick="toggleMusic()">🎵 Music: On</button>
-<br>
+
+<div id="bar">
+<button class="top" id="start" onclick="startGame()">▶️ Start</button>
+<button class="top" id="restart" onclick="restartGame()">🔄 Restart</button>
+<button class="top" onclick="togglePanel('settingPanel')">⚙️ Setting</button>
+<button class="top" id="speedBtn" onclick="togglePanel('speedPanel')">🚶 Speed ▾</button>
+
+<div class="panel" id="settingPanel">
+<button id="musicBtn" onclick="toggleMusic()">🎵 Music: On</button>
+</div>
+<div class="panel" id="speedPanel">
+<button onclick="setSpeed(300,'🐢 Slow')">🐢 Slow</button>
+<button onclick="setSpeed(200,'🚶 Normal')">🚶 Normal</button>
+<button onclick="setSpeed(110,'🚀 Fast')">🚀 Fast</button>
+</div>
+</div>
+
 <canvas id="game" width="320" height="320"></canvas>
 <br>
 <button ontouchstart="moveSnake(0,-1);return false" onclick="moveSnake(0,-1)">⬆️</button><br>
@@ -39,6 +52,18 @@ let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score,timer=null,ms=200;
 let record=localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
+
+function togglePanel(id){
+ let p=document.getElementById(id);
+ let khula=p.style.display=='block';
+ document.getElementById('settingPanel').style.display='none';
+ document.getElementById('speedPanel').style.display='none';
+ p.style.display=khula?'none':'block';
+}
+function bandPanel(){
+ document.getElementById('settingPanel').style.display='none';
+ document.getElementById('speedPanel').style.display='none';
+}
 
 let audio=null;
 function beep(freq,time,delay,vol){
@@ -126,6 +151,7 @@ function draw(){
  drawBoard();
 }
 function startGame(){
+ bandPanel();
  if(timer)return;
  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
  audio.resume();startSound();
@@ -138,7 +164,12 @@ function restartGame(){
  clearInterval(timer);timer=null;bgStop();
  startGame();
 }
-function setSpeed(v){ms=v;if(timer){clearInterval(timer);timer=setInterval(draw,ms)}}
+function setSpeed(v,naam){
+ ms=v;
+ document.getElementById('speedBtn').innerText=naam+' ▾';
+ bandPanel();
+ if(timer){clearInterval(timer);timer=setInterval(draw,ms)}
+}
 let sx,sy;
 c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
 c.addEventListener('touchend',e=>{
