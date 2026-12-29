@@ -23,11 +23,16 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 #pad button{width:74px;height:52px}
 #power{background:#ffeb3b;font-size:26px;font-weight:bold}
 .khali{visibility:hidden}
-#parda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
-#dabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white;color:#222;width:270px;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-#dabba h2{margin:0 0 12px;font-size:24px}
+#parda,#lbParda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+#dabba,#lbDabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:white;color:#222;width:290px;max-height:88dvh;overflow:auto;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#dabba h2,#lbDabba h2{margin:0 0 12px;font-size:24px}
 #dabba div{font-size:19px;margin:6px 0}
-#okBtn{width:100%;height:auto;padding:12px;font-size:18px;font-weight:bold;background:#2e7d32;color:white;border-radius:14px;margin-top:14px;box-shadow:0 4px 0 #1b5e20}
+#okBtn,#lbBand,#lbBhejo{width:100%;height:auto;padding:12px;font-size:18px;font-weight:bold;background:#2e7d32;color:white;border-radius:14px;margin-top:10px;box-shadow:0 4px 0 #1b5e20}
+#lbBhejo{background:#ff9800;box-shadow:0 4px 0 #e65100}
+#lbName,#lbName2{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-radius:12px;text-align:center;margin-top:8px}
+#lbMsg{font-size:14px!important;color:#2e7d32;min-height:18px}
+#lbList{text-align:left;font-size:17px;margin:8px 0;padding-left:28px}
+#lbList li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -36,6 +41,7 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 
 <div class="panel" id="settingPanel">
 <button id="restart" onclick="restartGame()">🔄 Restart</button>
+<button onclick="kholoLeaderboard()">🏆 Leaderboard</button>
 
 <button id="musicBtn" onclick="toggleSub('musicSub')">🎵 Music: On ▾</button>
 <div class="sub" id="musicSub">
@@ -73,7 +79,19 @@ button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #9
 <h2 id="dabbaTitle">Game Khatam!</h2>
 <div>⭐ Score: <b id="dabbaScore">0</b></div>
 <div>🏆 High Score: <b id="dabbaRecord">0</b></div>
+<input id="lbName" maxlength="20" placeholder="Leaderboard ke liye naam">
+<div id="lbMsg"></div>
+<button id="lbBhejo" onclick="scoreBhejo()">🏆 Score Leaderboard Par Bhejo</button>
 <button id="okBtn" onclick="bandDabba()">OK</button>
+</div>
+</div>
+
+<div id="lbParda">
+<div id="lbDabba">
+<h2>🏆 Leaderboard</h2>
+<input id="lbName2" maxlength="20" placeholder="Apna naam likho">
+<ol id="lbList"><li>Load ho raha hai...</li></ol>
+<button id="lbBand" onclick="bandLeaderboard()">Band Karo</button>
 </div>
 </div>
 
@@ -84,14 +102,36 @@ let playing=false,paused=false;
 let khaye=0,golden=null,goldenTime=0;
 let record=localStorage.getItem('sehyolRecord')||0;
 document.getElementById('record').innerText=record;
+document.getElementById('lbName').value=localStorage.getItem('playerName')||'';
+document.getElementById('lbName2').value=localStorage.getItem('playerName')||'';
 
 function dikhaDabba(title){
  document.getElementById('dabbaTitle').innerText=title;
  document.getElementById('dabbaScore').innerText=score;
  document.getElementById('dabbaRecord').innerText=record;
+ document.getElementById('lbMsg').innerText='';
  document.getElementById('parda').style.display='block';
 }
 function bandDabba(){document.getElementById('parda').style.display='none'}
+function kholoLeaderboard(){
+ bandPanel();
+ document.getElementById('lbName2').value=localStorage.getItem('playerName')||'';
+ document.getElementById('lbParda').style.display='block';
+ if(window.lbLoad)window.lbLoad();
+}
+function bandLeaderboard(){
+ let n=document.getElementById('lbName2').value.trim();
+ if(n){localStorage.setItem('playerName',n);document.getElementById('lbName').value=n;}
+ document.getElementById('lbParda').style.display='none';
+}
+function scoreBhejo(){
+ let n=document.getElementById('lbName').value.trim();
+ if(!n){document.getElementById('lbMsg').innerText='Pehle apna naam likho';return;}
+ localStorage.setItem('playerName',n);
+ document.getElementById('lbName2').value=n;
+ if(window.lbSave)window.lbSave(score,true);
+ else document.getElementById('lbMsg').innerText='Net nahi hai, score baad mein chala jayega';
+}
 
 function togglePanel(){
  if(playing&&!paused){
@@ -104,171 +144,4 @@ function togglePanel(){
  p.style.display=p.style.display=='block'?'none':'block';
 }
 function bandPanel(){
- document.getElementById('settingPanel').style.display='none';
- document.getElementById('musicSub').style.display='none';
- document.getElementById('speedSub').style.display='none';
-}
-function toggleSub(id){
- let s=document.getElementById(id);
- let khula=s.style.display=='block';
- document.getElementById('musicSub').style.display='none';
- document.getElementById('speedSub').style.display='none';
- s.style.display=khula?'none':'block';
-}
-
-let audio=null;
-function beep(freq,time,delay,vol){
- if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
- let o=audio.createOscillator(),g=audio.createGain();
- o.type='square';o.frequency.value=freq;
- g.gain.setValueAtTime(vol||0.08,audio.currentTime+delay);
- g.gain.exponentialRampToValueAtTime(0.001,audio.currentTime+delay+time);
- o.connect(g);g.connect(audio.destination);
- o.start(audio.currentTime+delay);o.stop(audio.currentTime+delay+time);
-}
-function eatSound(){beep(700,0.08,0);beep(1050,0.12,0.07)}
-function goldenSound(){beep(880,0.1,0);beep(1174,0.1,0.09);beep(1568,0.25,0.18)}
-function overSound(){beep(400,0.2,0);beep(300,0.2,0.18);beep(180,0.35,0.36)}
-function recordSound(){beep(523,0.15,0);beep(659,0.15,0.14);beep(784,0.15,0.28);beep(1046,0.35,0.42)}
-function startSound(){beep(500,0.12,0);beep(500,0.12,0.25);beep(500,0.12,0.5);beep(1000,0.35,0.75)}
-
-let musicOn=true,bgTimer=null,noteNo=0;
-let dhun=[262,330,392,523,392,330,294,349,440,349,294,247,262,330,392,330];
-function bgStart(){
- if(!musicOn||bgTimer)return;
- bgTimer=setInterval(()=>{beep(dhun[noteNo%dhun.length],0.22,0,0.03);noteNo++},260);
-}
-function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
-function setMusic(on){
- musicOn=on;
- document.getElementById('musicBtn').innerText=on?'🎵 Music: On ▾':'🔇 Music: Off ▾';
- document.getElementById('musicSub').style.display='none';
- if(musicOn&&playing&&!paused)bgStart();else bgStop();
-}
-
-function reset(){
- snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];
- food={x:12,y:8};score=0;khaye=0;golden=null;
- document.getElementById('score').innerText=0;drawBoard();
-}
-function moveSnake(a,b){
- let last=queue.length?queue[queue.length-1]:[dx,dy];
- if(last[0]==-a&&last[1]==-b)return;
- if(last[0]==a&&last[1]==b)return;
- if(queue.length<3)queue.push([a,b]);
-}
-function goldenBanao(){
- do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}
- while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||(food.x==golden.x&&food.y==golden.y));
- goldenTime=Date.now()+6000;
- beep(1320,0.15,0);
-}
-function drawBoard(){
- for(let i=0;i<16;i++)for(let j=0;j<16;j++){
-  x.fillStyle=(i+j)%2?'#2e7d32':'#388e3c';
-  x.fillRect(i*20,j*20,20,20);
- }
- x.font='19px serif';x.fillText('🌾',food.x*20,food.y*20+17);
- if(golden){
-  let chamak=Math.floor(Date.now()/250)%2;
-  x.fillStyle=chamak?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';
-  x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();
-  x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18);
- }
- for(let i=snake.length-1;i>=0;i--){
-  let s=snake[i],cx=s.x*20+10,cy=s.y*20+10;
-  let r=i==0?12:11-(i/snake.length)*5;
-  let g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);
-  g.addColorStop(0,'#eaff7a');g.addColorStop(1,i%2?'#76c900':'#5da800');
-  x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
-  if(i==0){
-   x.strokeStyle='#e53935';x.lineWidth=3;x.lineCap='round';x.beginPath();
-   x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();
-   let px=dy,py=dx;
-   [-1,1].forEach(k=>{
-    x.fillStyle='rgba(255,138,171,.8)';x.beginPath();
-    x.arc(cx+px*8*k,cy+py*8*k,3,0,7);x.fill();
-    let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;
-    x.fillStyle='white';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();
-    x.fillStyle='black';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill();
-    x.fillStyle='white';x.beginPath();x.arc(ex+dx*2-1,ey+dy*2-1,0.9,0,7);x.fill();
-   });
-  }
- }
- if(paused){
-  x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);
-  x.fillStyle='white';x.font='bold 34px sans-serif';x.textAlign='center';
-  x.fillText('⏸️ Ruki Hui',160,165);x.textAlign='left';
- }
-}
-function draw(){
- if(golden&&Date.now()>goldenTime)golden=null;
- if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
- let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
- if(snake.some(s=>s.x==head.x&&s.y==head.y)){
-   clearInterval(timer);timer=null;bgStop();playing=false;paused=false;
-   if(score>record){record=score;localStorage.setItem('sehyolRecord',score);
-     document.getElementById('record').innerText=record;recordSound();
-     setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
-   else{overSound();
-     setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}
-   document.getElementById('power').innerText='▶️';
-   return;
- }
- snake.unshift(head);
- let khaya=false;
- if(head.x==food.x&&head.y==food.y){
-   eatSound();khaya=true;khaye++;
-   score+=10;document.getElementById('score').innerText=score;
-   do{food={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}
-   while(snake.some(s=>s.x==food.x&&s.y==food.y));
-   if(khaye%5==0&&!golden)goldenBanao();
- }
- if(golden&&head.x==golden.x&&head.y==golden.y){
-   goldenSound();khaya=true;golden=null;
-   score+=50;document.getElementById('score').innerText=score;
- }
- if(!khaya)snake.pop();
- drawBoard();
-}
-function startGame(){
- bandPanel();bandDabba();
- if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
- audio.resume();
- if(!playing){
-  startSound();reset();playing=true;paused=false;
-  document.getElementById('power').innerText='⏸️';
-  timer=setInterval(draw,ms);
-  setTimeout(()=>{if(playing&&!paused)bgStart()},1100);
- }else if(!paused){
-  paused=true;clearInterval(timer);timer=null;bgStop();
-  document.getElementById('power').innerText='▶️';
-  drawBoard();
- }else{
-  paused=false;beep(800,0.1,0);
-  if(golden)goldenTime=Date.now()+6000;
-  document.getElementById('power').innerText='⏸️';
-  timer=setInterval(draw,ms);bgStart();drawBoard();
- }
-}
-function restartGame(){
- clearInterval(timer);timer=null;bgStop();playing=false;paused=false;
- startGame();
-}
-function setSpeed(v,naam){
- ms=v;
- document.getElementById('speedBtn').innerText='⚡ Speed: '+naam+' ▾';
- document.getElementById('speedSub').style.display='none';
- if(playing&&!paused){clearInterval(timer);timer=setInterval(draw,ms)}
-}
-let sx,sy;
-c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
-c.addEventListener('touchend',e=>{
- let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;
- if(Math.abs(ex)<20&&Math.abs(ey)<20)return;
- if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1);
-});
-reset();
-</script>
-</body>
-</html>
+ document.getElementById('settingPanel').style.display
