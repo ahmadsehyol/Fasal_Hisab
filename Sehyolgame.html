@@ -53,6 +53,15 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <button class="bara" onclick="setTheme('neon','🌙 Neon')">🌙 Neon</button>
 <button class="bara" onclick="setTheme('candy','🍭 Candy')">🍭 Candy</button>
 </div>
+<button id="snakeBtn" onclick="toggleSub('snakeSub')">🐍 Snake: 🌿 Hara ▾</button>
+<div class="sub" id="snakeSub">
+<button onclick="setSnake('hara','🌿 Hara')">🌿 Hara</button>
+<button onclick="setSnake('neon','🌙 Neon')">🌙 Neon</button>
+<button onclick="setSnake('candy','🍭 Rainbow')">🍭 Rainbow</button>
+<button onclick="setSnake('golden','🥇 Golden')">🥇 Golden</button>
+<button onclick="setSnake('ocean','🌊 Ocean')">🌊 Ocean</button>
+<button onclick="setSnake('ice','❄️ Ice')">❄️ Ice</button>
+</div>
 <button id="modeBtn" onclick="toggleSub('modeSub')">🎮 Game Mode: Free Mode ▾</button>
 <div class="sub" id="modeSub">
 <button class="bara" onclick="setMode('sada')">🌾 Free Mode</button>
@@ -91,9 +100,10 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false,sent=false,pop=null;
-let levelChoice='none',level=0,record=0,theme=localStorage.getItem('sehyolTheme')||'khet';
+let levelChoice='none',level=0,record=0,theme=localStorage.getItem('sehyolTheme')||'khet',snakeStyle=localStorage.getItem('sehyolSnake')||'hara';
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
 function setTheme(t,n){theme=t;localStorage.setItem('sehyolTheme',t);document.body.className='theme-'+t;themeBtn.innerText='🎨 Theme: '+n+' ▾';themeSub.style.display='none';if(snake)drawBoard()}
+function setSnake(s,n){snakeStyle=s;localStorage.setItem('sehyolSnake',s);snakeBtn.innerText='🐍 Snake: '+n+' ▾';snakeSub.style.display='none';if(snake)drawBoard()}
 function modeKey(){return levelChoice=='auto'?'auto':level==0?(charo?'wall':'free'):'level'+level}
 function modeNaam(){return levelChoice=='auto'?'Auto Level':level==0?(charo?'Wall Mode':'Free Mode'):'Level '+level}
 function recordKey(){return 'sehyolRecord_'+modeKey()}
@@ -124,8 +134,8 @@ function bandDabba(){parda.style.display='none'}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbTitle.innerText='🏆 '+modeNaam();lbParda.style.display='block';if(window.lbLoad)lbLoad(modeKey())}
 function bandLB(){naamSave2();lbParda.style.display='none'}
 function togglePanel(){if(playing&&!paused&&!wait){msg.style.display='block';setTimeout(()=>msg.style.display='none',1500);return}settingPanel.style.display=settingPanel.style.display=='block'?'none':'block'}
-function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display=modeSub.style.display=themeSub.style.display='none'}
-function toggleSub(id){let s=document.getElementById(id),k=s.style.display=='block';musicSub.style.display=speedSub.style.display=modeSub.style.display=themeSub.style.display='none';s.style.display=k?'none':'block'}
+function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display=modeSub.style.display=themeSub.style.display=snakeSub.style.display='none'}
+function toggleSub(id){let s=document.getElementById(id),k=s.style.display=='block';musicSub.style.display=speedSub.style.display=modeSub.style.display=themeSub.style.display=snakeSub.style.display='none';s.style.display=k?'none':'block'}
 let audio=null;
 function beep(f,t,d,v){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v||.08,audio.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d+t);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+d);o.stop(audio.currentTime+d+t)}
 let musicOn=true,bgTimer=null,noteNo=0,dhun=[262,330,392,523,392,330,294,349,440,349,294,247,262,330,392,330];
@@ -146,12 +156,17 @@ if(charo)for(let i=0;i<16;i++){eent({x:i,y:0});eent({x:i,y:15});eent({x:0,y:i});
 walls.forEach(eent);
 x.font='19px serif';x.fillText(theme=='neon'?'🍎':theme=='candy'?'🍬':'🌾',food.x*20,food.y*20+17);
 if(golden){x.fillStyle=Math.floor(Date.now()/250)%2?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18)}
-x.shadowBlur=theme=='neon'?16:0;x.shadowColor='#00e5ff';
+x.shadowBlur=snakeStyle=='hara'?0:15;x.shadowColor=snakeStyle=='golden'?'#ffd700':snakeStyle=='ocean'?'#00b0ff':snakeStyle=='ice'?'#b3e5fc':'#00e5ff';
 for(let i=snake.length-1;i>=0;i--){let s=snake[i],cx=s.x*20+10,cy=s.y*20+10,r=i==0?12:11-i/snake.length*5,g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);
-if(theme=='neon'){g.addColorStop(0,'#e0ffff');g.addColorStop(1,i%2?'#00e5ff':'#d500f9')}
-else if(theme=='candy'){g.addColorStop(0,'#fff');g.addColorStop(1,'hsl('+(i*35%360)+',90%,60%)')}
+if(snakeStyle=='neon'){g.addColorStop(0,'#e0ffff');g.addColorStop(1,i%2?'#00e5ff':'#d500f9')}
+else if(snakeStyle=='candy'){g.addColorStop(0,'#fff');g.addColorStop(1,'hsl('+(i*35%360)+',90%,60%)')}
+else if(snakeStyle=='golden'){g.addColorStop(0,'#fff8e1');g.addColorStop(.5,'#ffd700');g.addColorStop(1,i%2?'#ff8f00':'#c17900')}
+else if(snakeStyle=='ocean'){g.addColorStop(0,'#e1f5fe');g.addColorStop(.5,'#29b6f6');g.addColorStop(1,i%2?'#0277bd':'#01579b')}
+else if(snakeStyle=='ice'){g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#b3e5fc');g.addColorStop(1,i%2?'#4fc3f7':'#81d4fa')}
 else{g.addColorStop(0,'#eaff7a');g.addColorStop(1,i%2?'#76c900':'#5da800')}
 x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=1;x.stroke();
+x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(cx-3,cy-4,2.2,0,7);x.fill();
 if(i==0){x.shadowBlur=0;x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();let px=dy,py=dx;[-1,1].forEach(k=>{let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill()})}}
 x.shadowBlur=0;
 if(pop&&Date.now()-pop.t<700){x.fillStyle='#ffeb3b';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText(pop.text,pop.x*20+10,pop.y*20-(Date.now()-pop.t)/35);x.textAlign='left'}
@@ -185,6 +200,7 @@ let sx,sy;
 c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
 c.addEventListener('touchend',e=>{let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;if(Math.abs(ex)<20&&Math.abs(ey)<20)return;if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1)});
 setTheme(theme,theme=='neon'?'🌙 Neon':theme=='candy'?'🍭 Candy':'🌾 Khet');
+setSnake(snakeStyle,{hara:'🌿 Hara',neon:'🌙 Neon',candy:'🍭 Rainbow',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'}[snakeStyle]);
 reset();
 if(!localStorage.getItem('playerName'))lbParda.style.display='block';
 </script>
