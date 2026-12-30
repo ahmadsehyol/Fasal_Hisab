@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ur"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tic Cross - Sehyol Games</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:linear-gradient(#ff80ab,#7e57c2);color:#fff;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden}
+h1{font-size:30px;margin:10px;text-shadow:2px 2px 4px #000}
+button{border:none;border-radius:16px;background:#fff;box-shadow:0 4px 0 #999;margin:3px;transition:.1s}
+button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #999}
+.ticBtn{width:auto;height:auto;padding:11px 16px;font-size:16px;font-weight:bold}
+.ticBtn.on{background:#ffeb3b}
+#ticMsg{font-size:21px;font-weight:bold;margin:12px;text-shadow:1px 1px 3px #000}
+#ticBoard{display:grid;grid-template-columns:repeat(3,92px);gap:8px;justify-content:center}
+.cell{width:92px;height:92px;font-size:52px;font-weight:bold;border-radius:18px;background:#fff}
+#ticScore{font-size:18px;font-weight:bold;background:rgba(0,0,0,.3);width:fit-content;padding:7px 16px;border-radius:20px;margin:12px auto}
+</style></head>
+<body>
+<h1>❌⭕ Tic Cross</h1>
+<button class="ticBtn on" id="ticComputer" onclick="ticModeSet('computer')">🤖 Computer</button>
+<button class="ticBtn" id="ticDost" onclick="ticModeSet('dost')">👬 Dost</button>
+<div id="ticScore">❌ X: <span id="scoreX">0</span> &nbsp; ⭕ O: <span id="scoreO">0</span> &nbsp; 🤝 Draw: <span id="scoreD">0</span></div>
+<div id="ticMsg">❌ X ki bari</div>
+<div id="ticBoard"></div>
+<br>
+<button class="ticBtn" onclick="ticReset()">🔄 Nayi Game</button>
+<button class="ticBtn" onclick="location.href='Home.html'">🏠 Home</button>
+<script>
+let audio=null;
+function beep(f,t,d){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.08,audio.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d+t);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+d);o.stop(audio.currentTime+d+t)}
+let ticBoardArr=Array(9).fill(''),ticTurn='X',ticMode='computer',ticOver=false,sX=0,sO=0,sD=0;
+let lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function ticDraw(){ticBoard.innerHTML='';ticBoardArr.forEach((v,i)=>{let b=document.createElement('button');b.className='cell';b.innerText=v=='X'?'❌':v=='O'?'⭕':'';b.onclick=()=>ticClick(i);ticBoard.appendChild(b)})}
+function ticWin(p){return lines.some(l=>l.every(i=>ticBoardArr[i]==p))}
+function ticEnd(){if(ticWin('X')){ticOver=true;sX++;scoreX.innerText=sX;ticMsg.innerText='🎉 ❌ X jeet gaya!';beep(784,.2,0);beep(1046,.35,.18);return true}
+if(ticWin('O')){ticOver=true;sO++;scoreO.innerText=sO;ticMsg.innerText='🎉 ⭕ O jeet gaya!';beep(784,.2,0);beep(1046,.35,.18);return true}
+if(ticBoardArr.every(v=>v)){ticOver=true;sD++;scoreD.innerText=sD;ticMsg.innerText='🤝 Draw ho gaya!';return true}return false}
+function ticClick(i){if(ticOver||ticBoardArr[i])return;if(ticMode=='computer'&&ticTurn=='O')return;
+ticBoardArr[i]=ticTurn;beep(ticTurn=='X'?700:500,.1,0);ticDraw();if(ticEnd())return;
+ticTurn=ticTurn=='X'?'O':'X';ticMsg.innerText=(ticTurn=='X'?'❌ X':'⭕ O')+' ki bari';
+if(ticMode=='computer'&&ticTurn=='O')setTimeout(computerChal,450)}
+function bestChal(p){for(let i=0;i<9;i++)if(!ticBoardArr[i]){ticBoardArr[i]=p;let w=ticWin(p);ticBoardArr[i]='';if(w)return i}return -1}
+function computerChal(){if(ticOver)return;let i=bestChal('O');if(i<0)i=bestChal('X');
+if(i<0&&!ticBoardArr[4])i=4;
+if(i<0){let khali=[0,2,6,8].filter(j=>!ticBoardArr[j]);if(khali.length)i=khali[Math.floor(Math.random()*khali.length)]}
+if(i<0){let khali=ticBoardArr.map((v,j)=>v?'':j).filter(v=>v!=='');i=khali[Math.floor(Math.random()*khali.length)]}
+ticBoardArr[i]='O';beep(500,.1,0);ticDraw();if(ticEnd())return;ticTurn='X';ticMsg.innerText='❌ X ki bari'}
+function ticReset(){ticBoardArr=Array(9).fill('');ticTurn='X';ticOver=false;ticMsg.innerText='❌ X ki bari';ticDraw()}
+function ticModeSet(m){ticMode=m;ticComputer.className='ticBtn'+(m=='computer'?' on':'');ticDost.className='ticBtn'+(m=='dost'?' on':'');ticReset()}
+ticDraw();
+</script>
+</body></html>
