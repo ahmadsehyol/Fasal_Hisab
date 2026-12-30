@@ -124,32 +124,24 @@ s.style.animationDuration=(5+Math.random()*6)+'s';
 s.style.animationDelay=(-Math.random()*8)+'s';
 document.body.appendChild(s);
 }
-
 let photos=['😎','🦁','🐯','🐼','🦊','🐸','🤖','👑','🔥','⚽'];
 let chuniPhoto=localStorage.getItem('playerAvatar')||'😎';
-
 function avatarDikhao(){
 avatars.innerHTML='';
 photos.forEach(function(p){
 let b=document.createElement('button');
 b.innerText=p;
 if(p==chuniPhoto)b.className='chuna';
-b.onclick=function(){
-chuniPhoto=p;
-bariPhoto.innerText=p;
-avatarDikhao();
-};
+b.onclick=function(){chuniPhoto=p;bariPhoto.innerText=p;avatarDikhao();};
 avatars.appendChild(b);
 });
 }
-
 function salamUpdate(){
 let n=localStorage.getItem('playerName');
 let a=localStorage.getItem('playerAvatar')||'👤';
 profileIcon.innerText=n?a:'👤';
 salam.innerText=n?('Assalam o Alaikum, '+a+' '+n+'! 👋'):'';
 }
-
 function kholoProfile(){
 let n=localStorage.getItem('playerName')||'';
 chuniPhoto=localStorage.getItem('playerAvatar')||'😎';
@@ -162,30 +154,26 @@ ghalti.innerText='';
 avatarDikhao();
 parda.style.display='block';
 }
-
-function bandProfile(){
-parda.style.display='none';
-}
-
+function bandProfile(){parda.style.display='none';}
 function saveProfile(){
 let n=naamInput.value.trim();
 if(!n){ghalti.innerText='⚠️ Pehle naam likho!';return;}
 localStorage.setItem('playerName',n);
 localStorage.setItem('playerAvatar',chuniPhoto);
+if(window.profileCloudSave)profileCloudSave(n,chuniPhoto);
 parda.style.display='none';
 salamUpdate();
 }
-
 function deleteProfile(){
 if(!confirm('Pakka profile delete karna hai? 🗑️'))return;
 localStorage.removeItem('playerName');
 localStorage.removeItem('playerAvatar');
+if(window.profileCloudDelete)profileCloudDelete();
 chuniPhoto='😎';
 naamInput.value='';
 salamUpdate();
 parda.style.display='none';
 }
-
 function profileCheck(e){
 if(!localStorage.getItem('playerName')){
 e.preventDefault();
@@ -195,12 +183,23 @@ return false;
 }
 return true;
 }
-
-parda.onclick=function(e){
-if(e.target==parda)parda.style.display='none';
-};
-
+parda.onclick=function(e){if(e.target==parda)parda.style.display='none';};
 salamUpdate();
 if(!localStorage.getItem('playerName'))kholoProfile();
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,doc,setDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
+let deviceId=localStorage.getItem('deviceId');
+if(!deviceId){deviceId='d'+Date.now()+Math.random().toString(36).slice(2,9);localStorage.setItem('deviceId',deviceId);}
+window.profileCloudSave=async(name,avatar)=>{
+try{await setDoc(doc(db,'profiles',deviceId),{name:name,avatar:avatar,updatedAt:serverTimestamp()},{merge:true});}catch(e){}
+};
+window.profileCloudDelete=async()=>{
+try{await deleteDoc(doc(db,'profiles',deviceId));}catch(e){}
+};
+let n=localStorage.getItem('playerName');
+if(n)profileCloudSave(n,localStorage.getItem('playerAvatar')||'😎');
 </script>
 </body></html>
