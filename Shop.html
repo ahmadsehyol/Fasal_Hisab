@@ -70,7 +70,7 @@ function popHaan(){let f=popFn;popBand();if(f)f()}
 
 let skins=[
  {id:'hara',name:'🌿 Hara Snake',desc:'Asli wali hari snake',price:0,colors:['#c6ff00','#76c900','#5da800','#76c900']},
- {id:'neon',name:'🌙 Neon Snake',desc:'Andhere me chamakti hai',price:0,colors:['#00e5ff','#d500f9','#00e5ff','#d500f9']},
+ {id:'neon',name:'🌙 Neon Snake',desc:'Andhere me chamakti hai',price:50,colors:['#00e5ff','#d500f9','#00e5ff','#d500f9']},
  {id:'ice',name:'❄️ Barf Snake',desc:'Neeli safed thandi snake',price:100,colors:['#ffffff','#b3e5fc','#4fc3f7','#81d4fa']},
  {id:'golden',name:'🥇 Golden Snake',desc:'Sunehri chamakti snake',price:200,colors:['#fff8e1','#ffd700','#ff8f00','#ffd700']},
  {id:'ocean',name:'🌊 Ocean Snake',desc:'Samandar jaisi neeli',price:300,colors:['#e1f5fe','#29b6f6','#0277bd','#29b6f6']},
@@ -79,18 +79,21 @@ let skins=[
 function accounts(){return JSON.parse(localStorage.getItem('sehyolAccounts')||'{}')}
 function me(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?a[u]:null}
 function save(fn){let a=accounts(),u=localStorage.getItem('sehyolUser');if(!u||!a[u])return;fn(a[u]);localStorage.setItem('sehyolAccounts',JSON.stringify(a))}
+function haiSkin(p,s){return s.price==0||(p.skins&&p.skins.includes(s.id))}
 function draw(){
  let p=me();
  if(!p){document.getElementById('list').innerHTML='<div class="card"><h3>Pehle Home se Login karo 👤</h3></div>';return}
  document.getElementById('coins').innerText=p.coins||0;
  let lagi=localStorage.getItem('sehyolSnake')||'hara';
+ let lagiSkin=skins.find(s=>s.id==lagi);
+ if(!lagiSkin||!haiSkin(p,lagiSkin)){lagi='hara';localStorage.setItem('sehyolSnake','hara')}
  document.getElementById('list').innerHTML=skins.map(s=>{
-  let hai=s.price==0||(p.skins&&p.skins.includes(s.id));
+  let hai=haiSkin(p,s);
   let btn;
   if(lagi==s.id)btn='<button class="buy" disabled>Lagi Hui ✅</button>';
   else if(hai)btn='<button class="buy" onclick="lagao(\''+s.id+'\')">Lagao ▶️</button>';
-  else if((p.coins||0)>=s.price)btn='<button class="buy" onclick="khareedo(\''+s.id+'\')">🪙 '+s.price+' Lo</button>';
-  else btn='<button class="buy locked" onclick="kamCoins('+s.price+')">🪙 '+s.price+'</button>';
+  else if((p.coins||0)>=s.price)btn='<button class="buy" onclick="khareedo(\''+s.id+'\')">🔒 🪙 '+s.price+' Lo</button>';
+  else btn='<button class="buy locked" onclick="kamCoins('+s.price+')">🔒 🪙 '+s.price+'</button>';
   return '<div class="card"><div><div class="preview">'+s.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><h3>'+s.name+'</h3><p>'+s.desc+'</p></div>'+btn+'</div>';
  }).join('');
 }
