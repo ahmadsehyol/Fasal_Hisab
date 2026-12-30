@@ -18,6 +18,7 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 .game .icon{font-size:52px}
 .game h3{margin:0;font-size:23px}.game p{margin:4px 0;opacity:.9}
 .play{margin-left:auto;background:#76ff03;border:none;font-size:17px;font-weight:bold;padding:13px 18px;border-radius:14px}
+.shopBtn{margin-left:auto;background:#ffd700;border:none;font-size:17px;font-weight:bold;padding:13px 18px;border-radius:14px;color:#4a3200}
 .big{width:100%;background:#ffeb3b;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px;margin-top:8px}
 .red{background:#ff5252;color:white}
 input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-radius:12px}
@@ -65,12 +66,14 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <div class="top">
 <div class="avatar" id="avatar">😎</div>
 <div><h2 id="hello">Assalam o Alaikum!</h2><p id="level">Level 1</p></div>
-<div class="coin">⭐ <span id="coins">0</span></div>
+<div class="coin">🪙 <span id="coins">0</span></div>
 </div>
 
 <section id="home" class="page on">
 <div class="card"><h3 style="margin-top:0">🎁 Roz Ka Inaam</h3><p>Roz app kholo, 50 coins lo!</p>
-<button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo ⭐</button></div>
+<button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo 🪙</button></div>
+<div class="card game"><div class="icon">🛒</div><div><h3>Shop</h3><p>Coins se Snake ki skins lo 🐍</p></div>
+<button class="shopBtn" onclick="location.href='Shop.html'">Kholo ▶️</button></div>
 <div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Record: <b id="snakeRecord">0</b> 🏆</p></div>
 <button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
 <div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Dost ke saath khelo</p></div>
@@ -88,7 +91,7 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <section id="board" class="page">
 <div class="card"><h3 style="margin-top:0">🏆 Mera Record</h3>
 <div class="row"><span>🐍 Snake Record</span><b id="snakeRecord2">0</b></div>
-<div class="row"><span>⭐ Coins</span><b id="coins2">0</b></div>
+<div class="row"><span>🪙 Coins</span><b id="coins2">0</b></div>
 <div class="row"><span>🎚️ Level</span><b id="level2">1</b></div>
 <button class="big" onclick="location.href='Sehyolgame.html'">Leaderboard Dekho 🏆</button></div>
 </section>
@@ -110,6 +113,7 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <nav class="nav">
 <button onclick="show('home')"><b>🏠</b>Home</button>
 <button onclick="show('games')"><b>🎮</b>Games</button>
+<button onclick="location.href='Shop.html'"><b>🛒</b>Shop</button>
 <button onclick="show('board')"><b>🏆</b>Record</button>
 <button onclick="show('profile')"><b>👤</b>Profile</button>
 </nav>
@@ -119,7 +123,6 @@ const $=id=>document.getElementById(id);
 let accounts=JSON.parse(localStorage.getItem('sehyolAccounts')||'{}');
 let user=localStorage.getItem('sehyolUser')||'';
 let signupAvatar='😎';
-let record=localStorage.getItem('sehyolRecord')||localStorage.getItem('snakeRecord')||0;
 function saveAccounts(){localStorage.setItem('sehyolAccounts',JSON.stringify(accounts))}
 function setUser(u){user=u;if(u)localStorage.setItem('sehyolUser',u);else localStorage.removeItem('sehyolUser')}
 function me(){return accounts[user]}
@@ -137,7 +140,7 @@ function signup(){
  if(pass!=$('signupPass2').value)return alert('Dono password ek jaisay nahi hain ❌');
  let key=name.toLowerCase();
  if(accounts[key])return alert('Is naam ki profile pehle se hai, Login karo 👤');
- accounts[key]={name:name,pass:pass,avatar:signupAvatar,coins:0,reward:''};
+ accounts[key]={name:name,pass:pass,avatar:signupAvatar,coins:0,reward:'',skins:[]};
  saveAccounts();setUser(key);
  alert('🎉 Sign Up ho gaya, '+name+'!');draw();
 }
@@ -158,22 +161,24 @@ function pick(a){me().avatar=a;saveAccounts();draw()}
 function reward(){
  let today=new Date().toDateString();
  if(me().reward==today)return;
- me().reward=today;me().coins+=50;saveAccounts();draw();
+ me().reward=today;me().coins=(me().coins||0)+50;saveAccounts();draw();
  alert('🎉 50 coins mil gaye!');
 }
 function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
 function draw(){
+ accounts=JSON.parse(localStorage.getItem('sehyolAccounts')||'{}');
  if(!user||!me()){$('auth').style.display='block';return}
  $('auth').style.display='none';
- let p=me(),lv=Math.floor(p.coins/200)+1;
+ let p=me(),coins=p.coins||0,lv=Math.floor(coins/200)+1;
+ let record=localStorage.getItem('sehyolRecord')||localStorage.getItem('snakeRecord')||0;
  $('avatar').innerText=$('avatar2').innerText=p.avatar;
  $('hello').innerText='Assalam o Alaikum, '+p.name+'!';
  $('profileName').innerText=p.name;
- $('coins').innerText=$('coins2').innerText=p.coins;
+ $('coins').innerText=$('coins2').innerText=coins;
  $('level').innerText='Level '+lv;$('level2').innerText=lv;
  $('snakeRecord').innerText=$('snakeRecord2').innerText=record;
  let today=new Date().toDateString();
- $('rewardBtn').innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo ⭐';
+ $('rewardBtn').innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo 🪙';
  $('rewardBtn').disabled=p.reward==today;
 }
 draw();
