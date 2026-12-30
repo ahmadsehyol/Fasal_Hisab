@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ur"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Sehyol Shop</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:linear-gradient(#4a148c,#12002b);color:#fff;text-align:center;margin:0;padding:10px;min-height:100dvh}
+h1{font-size:30px;margin:14px 0 4px;text-shadow:0 0 15px #d500f9}
+#coinsBox{display:inline-block;background:rgba(0,0,0,.45);border:2px solid #ffd700;color:#ffd700;font-size:22px;font-weight:bold;padding:7px 22px;border-radius:25px;margin:8px 0 14px}
+.card{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.35);border-radius:20px;padding:14px;margin:10px auto;max-width:340px}
+.card.lagi{border-color:#00e676;box-shadow:0 0 16px #00e676}
+.name{font-size:21px;font-weight:bold;margin:6px 0}
+.snake{font-size:26px;letter-spacing:2px;line-height:1}
+button{border:none;border-radius:16px;font-size:18px;font-weight:bold;padding:12px 20px;margin-top:10px;width:100%;background:#ffd700;color:#4a3200;box-shadow:0 4px 0 #b28700}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #b28700}
+button.lagao{background:#00e676;color:#003d1a;box-shadow:0 4px 0 #009624}
+button.lagiBtn{background:#37474f;color:#fff;box-shadow:0 4px 0 #102027}
+button.kam{background:#616161;color:#ddd;box-shadow:0 4px 0 #333}
+#homeBtn{background:#2e7d32;color:#fff;box-shadow:0 4px 0 #144d18;max-width:340px}
+#msg{min-height:24px;font-size:17px;font-weight:bold;color:#ffeb3b}
+</style></head>
+<body>
+<h1>🛒 Sehyol Shop</h1>
+<div id="coinsBox">🪙 <span id="coins">0</span> Coins</div>
+<div id="msg"></div>
+<div id="list"></div>
+<button id="homeBtn" onclick="location.href='Home.html'">🏠 Home Par Wapas</button>
+<script>
+let skins=[
+{id:'hara',name:'🌿 Hara Snake',price:0,preview:'🟢🟢🟢🟢🐍'},
+{id:'neon',name:'🌙 Neon Snake',price:0,preview:'🔵🟣🔵🟣🐍'},
+{id:'ice',name:'❄️ Ice Snake',price:0,preview:'⚪🔵⚪🔵🐍'},
+{id:'golden',name:'🥇 Golden Snake',price:200,preview:'🟡🟠🟡🟠🐍'},
+{id:'ocean',name:'🌊 Ocean Snake',price:300,preview:'🔵🟦🔵🟦🐍'},
+{id:'candy',name:'🍭 Rainbow Snake',price:500,preview:'🔴🟠🟡🟢🐍'}
+];
+function accounts(){return JSON.parse(localStorage.getItem('sehyolAccounts')||'{}')}
+function myAcc(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?a[u]:null}
+function saveAcc(fn){let a=accounts(),u=localStorage.getItem('sehyolUser');if(!u||!a[u])return false;fn(a[u]);localStorage.setItem('sehyolAccounts',JSON.stringify(a));return true}
+function dikhao(){
+let a=myAcc(),coins=a?a.coins||0:0,lagi=localStorage.getItem('sehyolSnake')||'hara';
+document.getElementById('coins').innerText=coins;
+msg.innerText=a?'':'👤 Pehle Home se Login karo, phir khareed sakoge';
+list.innerHTML='';
+skins.forEach(s=>{
+let owned=s.price==0||(a&&a.skins&&a.skins.includes(s.id));
+let d=document.createElement('div');
+d.className='card'+(lagi==s.id?' lagi':'');
+let btn;
+if(lagi==s.id)btn='<button class="lagiBtn">✅ Ye Lagi Hui Hai</button>';
+else if(owned)btn='<button class="lagao" onclick="lagao(\''+s.id+'\')">🐍 Ye Lagao</button>';
+else if(coins>=s.price)btn='<button onclick="khareedo(\''+s.id+'\','+s.price+')">🪙 '+s.price+' Coins Me Khareedo</button>';
+else btn='<button class="kam" onclick="kam(\''+s.name+'\','+s.price+')">🔒 '+s.price+' Coins Chahiye</button>';
+d.innerHTML='<div class="snake">'+s.preview+'</div><div class="name">'+s.name+'</div>'+(s.price==0?'<div>Muft hai 🎁</div>':'')+btn;
+list.appendChild(d);
+});
+}
+function lagao(id){localStorage.setItem('sehyolSnake',id);msg.innerText='🎉 Skin lag gayi! Snake kholo, nayi skin dikhegi';dikhao()}
+function khareedo(id,price){
+let a=myAcc();if(!a)return alert('Pehle Home se Login karo 👤');
+if((a.coins||0)<price)return alert('Coins kam hain 🪙');
+if(!confirm(price+' coins me ye skin khareedo? 🪙'))return;
+saveAcc(p=>{p.coins-=price;p.skins=p.skins||[];if(!p.skins.includes(id))p.skins.push(id)});
+localStorage.setItem('sehyolSnake',id);
+msg.innerText='🎉 Mubarak! Skin mil gayi aur lag bhi gayi!';
+dikhao();
+}
+function kam(name,price){let a=myAcc();alert('🔒 '+name+' ke '+price+' coins chahiye\nTumhare paas '+(a?a.coins||0:0)+' hain\nSnake khelo, 30 score = 1 coin 🪙')}
+dikhao();
+</script>
+</body></html>
