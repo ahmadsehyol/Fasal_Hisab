@@ -92,13 +92,14 @@ return w.map(a=>({x:a[0],y:a[1]}))}
 let walls=[];
 function kinara(p){return charo&&(p.x==0||p.x==15||p.y==0||p.y==15)}
 function deewarPar(p){return kinara(p)||walls.some(w=>w.x==p.x&&w.y==p.y)}
-function levelDikhao(){document.getElementById('level').innerText=level==0?(charo?'Wall':'Free'):level;recordLoad()}
+function levelDikhao(){document.getElementById('level').innerText=levelChoice=='auto'?'Auto '+level:level==0?(charo?'Wall':'Free'):level;recordLoad()}
 function setMode(m){
 if(m=='sada'){levelChoice='none';level=0;charo=false;modeBtn.innerText='🎮 Game Mode: Free Mode ▾'}
 else if(m=='sadaDeewar'){levelChoice='none';level=0;charo=true;modeBtn.innerText='🎮 Game Mode: Wall Mode ▾'}
 else if(m=='auto'){levelChoice='auto';level=1;charo=false;modeBtn.innerText='🎮 Game Mode: Auto Level ▾'}
 else{levelChoice=m;level=m;charo=false;modeBtn.innerText='🎮 Game Mode: Level '+m+' ▾'}
-walls=deewarein(level);modeSub.style.display='none';levelDikhao();if(!playing)reset()}
+modeSub.style.display='none';
+clearInterval(timer);clearInterval(countTimer);timer=null;count=0;bgStop();playing=paused=wait=false;power.innerText='▶️';reset()}
 function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&!sent&&window.lbSave){sent=true;lbSave(score,modeKey())}}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
 function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=levelChoice=='auto'?'Auto - Level '+level:level==0?(charo?'Wall':'Free'):level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
@@ -116,7 +117,7 @@ function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
 function setMusic(on){musicOn=on;musicBtn.innerText=on?'🎵 Music: On ▾':'🔇 Music: Off ▾';musicSub.style.display='none';if(on&&playing&&!paused)bgStart();else bgStop()}
 function reset(){clearInterval(countTimer);count=0;sent=false;level=levelChoice=='auto'?1:levelChoice=='none'?0:+levelChoice;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;wait=false;document.getElementById('score').innerText=0;drawBoard()}
 function gintiShuru(){if(count>0)return;count=3;beep(500,.15,0);drawBoard();countTimer=setInterval(()=>{count--;if(count>0){beep(500,.15,0);drawBoard()}else{clearInterval(countTimer);count=0;wait=false;beep(1000,.35,0);drawBoard()}},700)}
-function moveSnake(a,b){if(count>0)return;if(wait){if(!(a==-1&&b==0)){dx=a;dy=b}queue=[];gintiShuru();return}let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
+function moveSnake(a,b){if(count>0)return;if(wait){if(!(a==-1&&b==0)){dx=a;dy=b}queue=[];wait=false;drawBoard();return}let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
 function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(snake.some(s=>s.x==p.x&&s.y==p.y)||deewarPar(p));return p}
 function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||deewarPar(golden)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
 function eent(w){x.fillStyle='#8d5524';x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle='#5d3a1a';x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()}
@@ -128,6 +129,7 @@ x.font='19px serif';x.fillText('🌾',food.x*20,food.y*20+17);
 if(golden){x.fillStyle=Math.floor(Date.now()/250)%2?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18)}
 for(let i=snake.length-1;i>=0;i--){let s=snake[i],cx=s.x*20+10,cy=s.y*20+10,r=i==0?12:11-i/snake.length*5,g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);g.addColorStop(0,'#eaff7a');g.addColorStop(1,i%2?'#76c900':'#5da800');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
 if(i==0){x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();let px=dy,py=dx;[-1,1].forEach(k=>{let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill()})}}
+if(wait&&count==0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.textAlign='center';x.font='bold 42px sans-serif';x.fillText('Level '+level,160,150);x.fillStyle='#fff';x.font='bold 22px sans-serif';x.fillText('Arrow dabao ▶️',160,195);x.textAlign='left'}
 if(count>0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.font='bold 110px sans-serif';x.textAlign='center';x.fillText(count,160,200);x.textAlign='left'}}
 function draw(){
 if(wait||count>0)return;
@@ -147,10 +149,10 @@ if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);
 if(!khaya)snake.pop();drawBoard()}
 function startGame(){bandPanel();bandDabba();bandLB();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();
 if(count>0)return;
-if(playing&&wait){gintiShuru();return}
+if(playing&&wait){wait=false;power.innerText='⏸️';drawBoard();return}
 if(!playing){beep(500,.12,0);beep(500,.12,.25);beep(500,.12,.5);beep(1000,.35,.75);reset();playing=true;paused=false;power.innerText='⏸️';timer=setInterval(draw,ms);setTimeout(()=>{if(playing&&!paused)bgStart()},1100)}
 else if(!paused){paused=true;clearInterval(timer);timer=null;bgStop();power.innerText='▶️';drawBoard()}
-else{paused=false;beep(800,.1,0);if(golden)goldenTime=Date.now()+6000;power.innerText='⏸️';timer=setInterval(draw,ms);bgStart();drawBoard()}}
+else{paused=false;if(golden)goldenTime=Date.now()+6000;power.innerText='⏸️';wait=true;timer=setInterval(draw,ms);gintiShuru();setTimeout(()=>{if(playing&&!paused)bgStart()},2200);drawBoard()}}
 function restartGame(){clearInterval(timer);clearInterval(countTimer);count=0;timer=null;bgStop();playing=paused=wait=false;startGame()}
 function setSpeed(v,n){ms=v;speedBtn.innerText='⚡ Speed: '+n+' ▾';speedSub.style.display='none';if(playing&&!paused){clearInterval(timer);timer=setInterval(draw,ms)}}
 let sx,sy;
