@@ -4,33 +4,33 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Sehyol Games</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1b5e20">
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height:100dvh;padding-bottom:92px}
+body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height:100dvh;padding-bottom:95px}
 .top{display:flex;align-items:center;gap:10px;padding:12px 14px}
 .avatar{font-size:38px;background:white;border-radius:50%;width:58px;height:58px;flex:none;display:flex;align-items:center;justify-content:center}
-.top h2{margin:0;font-size:18px;white-space:nowrap}.top p{margin:2px 0;opacity:.9}
-.coin{margin-left:auto;background:#ffeb3b;color:black;font-weight:bold;padding:9px 13px;border-radius:20px;white-space:nowrap;flex:none}
+.top h2{margin:0;font-size:18px}.top p{margin:2px 0;opacity:.9}
+.coin{margin-left:auto;background:#ffeb3b;color:black;font-weight:bold;padding:9px 13px;border-radius:20px;flex:none}
 .card{background:rgba(255,255,255,.14);margin:12px;padding:16px;border-radius:20px}
-.game{display:flex;align-items:center;gap:14px}
-.game .icon{font-size:52px}
+.game{display:flex;align-items:center;gap:14px;cursor:pointer}
+.game:active{background:rgba(255,255,255,.3)}
+.game .icon{font-size:52px;flex:none}
 .game h3{margin:0;font-size:23px}.game p{margin:4px 0;opacity:.9}
-.play{margin-left:auto;background:#76ff03;border:none;font-size:17px;font-weight:bold;padding:13px 18px;border-radius:14px}
-.shopBtn{margin-left:auto;background:#ffd700;border:none;font-size:17px;font-weight:bold;padding:13px 18px;border-radius:14px;color:#4a3200}
+.play{margin-left:auto;background:#76ff03;border:none;font-size:17px;font-weight:bold;padding:16px 18px;border-radius:14px;flex:none}
+.shopBtn{margin-left:auto;background:#ffd700;border:none;font-size:17px;font-weight:bold;padding:16px 18px;border-radius:14px;color:#4a3200;flex:none}
 .big{width:100%;background:#ffeb3b;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px;margin-top:8px}
+.big:disabled{opacity:.75}
 .red{background:#ff5252;color:white}
 input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-radius:12px}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
-.chip{border:none;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:bold;background:rgba(255,255,255,.25);color:white}
+.chip{border:none;border-radius:14px;padding:8px 11px;font-size:13px;font-weight:bold;background:rgba(255,255,255,.25);color:white}
 .chip.on{background:#ffeb3b;color:black}
-.lbDabba .chip{background:#e8f5e9;color:#2e7d32}
-.lbDabba .chip.on{background:#ffeb3b;color:black}
 .avatars{font-size:34px;text-align:center;letter-spacing:8px}
+.avatars span{cursor:pointer}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex;z-index:5}
-.nav button{flex:1;background:none;border:none;color:white;font-size:14px;padding:10px 2px}
-.nav button b{display:block;font-size:24px}
+.nav button{flex:1;background:none;border:none;color:white;font-size:13px;padding:8px 0 10px}
+.nav button span{display:block;font-size:24px}
+.nav button.on{color:#ffeb3b;font-weight:bold}
 .page{display:none}.page.on{display:block}
 #auth{position:fixed;inset:0;background:linear-gradient(#1b5e20,#0d3311);z-index:20;padding:22px;overflow:auto;text-align:center}
 .tabs{display:flex;gap:8px;margin:14px 0}
@@ -42,16 +42,10 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 .recBox b{font-size:22px}
 .mission{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;margin-top:8px}
 .mission div{flex:1}.mission p{margin:2px 0;opacity:.9;font-size:14px}
-.mission button{border:none;border-radius:12px;padding:10px 12px;font-weight:bold;background:#76ff03}
+.mission button{border:none;border-radius:12px;padding:10px 12px;font-weight:bold;background:#76ff03;flex:none}
 .mission button:disabled{background:rgba(255,255,255,.3);color:white}
 .bar{height:8px;background:rgba(255,255,255,.3);border-radius:8px;overflow:hidden;margin-top:5px}
 .bar i{display:block;height:100%;background:#ffeb3b}
-#lbParda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30}
-.lbDabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;width:310px;max-height:88dvh;overflow:auto;border-radius:20px;padding:20px;text-align:center}
-.lbDabba h2{margin:0 0 10px}
-#lbList{text-align:left;font-size:18px;padding-left:28px}
-#lbList li{margin:8px 0}
-.lbBand{width:100%;padding:13px;font-size:18px;font-weight:bold;background:#2e7d32;color:#fff;border:none;border-radius:14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -92,26 +86,31 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <section id="home" class="page on">
 <div class="card"><h3 style="margin-top:0">🎁 Roz Ka Inaam</h3><p>Roz app kholo, 50 coins lo!</p>
 <button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo 🪙</button></div>
+
 <div class="card"><h3 style="margin:0">🎯 Aaj Ke Mission</h3><div id="missions"></div></div>
-<div class="card game"><div class="icon">🛒</div><div><h3>Shop</h3><p>Coins se Snake ki skins lo 🐍</p></div>
-<button class="shopBtn" onclick="location.href='Shop.html'">Kholo ▶️</button></div>
-<div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3>
+
+<div class="card game" onclick="location.href='Shop.html'"><div class="icon">🛒</div><div><h3>Shop</h3><p>Coins se Snake ki skins lo 🐍</p></div>
+<button class="shopBtn">Kholo ▶️</button></div>
+
+<div class="card game" onclick="location.href='Sehyolgame.html'"><div class="icon">🐍</div><div><h3>Snake Game</h3>
 <div class="chips" id="modeChips"></div>
 <p>Record: <b id="snakeRecord">0</b> 🏆</p></div>
-<button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
-<div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Dost ke saath khelo</p></div>
-<button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
+<button class="play">Khelo ▶️</button></div>
+
+<div class="card game" onclick="location.href='Tic.html'"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Dost ke saath khelo</p></div>
+<button class="play">Khelo ▶️</button></div>
+
 <div class="card game"><div class="icon">🔜</div><div><h3>Nayi Game</h3><p>Jald aa rahi hai</p></div></div>
 </section>
 
 <section id="games" class="page">
-<div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Chawal ki baali khao 🌾</p></div>
-<button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
-<div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Teen nishan ek line me</p></div>
-<button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
+<div class="card game" onclick="location.href='Sehyolgame.html'"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Chawal ki baali khao 🌾</p></div>
+<button class="play">Khelo ▶️</button></div>
+<div class="card game" onclick="location.href='Tic.html'"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Teen nishan ek line me</p></div>
+<button class="play">Khelo ▶️</button></div>
 </section>
 
-<section id="board" class="page">
+<section id="record" class="page">
 <div class="card"><h3 style="margin:0">🏆 Mera Record</h3>
 <div class="recGrid">
 <div class="recBox"><span>🌾 Free Mode</span><b id="rec_free">0</b></div>
@@ -124,8 +123,7 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <div class="recBox"><span>Level 4</span><b id="rec_level4">0</b></div>
 <div class="recBox"><span>Level 5</span><b id="rec_level5">0</b></div>
 <div class="recBox"><span>🎚️ Level</span><b id="level2">1</b></div>
-</div>
-<button class="big" onclick="kholoLeaderboard()">Leaderboard Dekho 🏆</button></div>
+</div></div>
 </section>
 
 <section id="profile" class="page">
@@ -142,19 +140,12 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 </div>
 </section>
 
-<div id="lbParda"><div class="lbDabba">
-<h2>🏆 Leaderboard</h2>
-<div class="chips" id="lbChips" style="justify-content:center"></div>
-<ol id="lbList"><li>Load ho raha hai...</li></ol>
-<button class="lbBand" onclick="bandLeaderboard()">Band Karo</button>
-</div></div>
-
 <nav class="nav">
-<button onclick="show('home')"><b>🏠</b>Home</button>
-<button onclick="show('games')"><b>🎮</b>Games</button>
-<button onclick="location.href='Shop.html'"><b>🛒</b>Shop</button>
-<button onclick="show('board')"><b>🏆</b>Record</button>
-<button onclick="show('profile')"><b>👤</b>Profile</button>
+<button id="nav_home" class="on" onclick="show('home')"><span>🏠</span>Home</button>
+<button id="nav_games" onclick="show('games')"><span>🎮</span>Games</button>
+<button onclick="location.href='Shop.html'"><span>🛒</span>Shop</button>
+<button id="nav_record" onclick="show('record')"><span>🏆</span>Record</button>
+<button id="nav_profile" onclick="show('profile')"><span>👤</span>Profile</button>
 </nav>
 
 <script>
@@ -164,10 +155,11 @@ let user=localStorage.getItem('sehyolUser')||'';
 let signupAvatar='😎';
 let modes=[['free','🌾 Free'],['wall','🧱 Wall'],['auto','🔄 Auto'],['level1','Level 1'],['level2','Level 2'],['level3','Level 3'],['level4','Level 4'],['level5','Level 5']];
 let homeMode=localStorage.getItem('sehyolHomeMode')||'free';
-let lbMode=homeMode;
+
 function saveAccounts(){localStorage.setItem('sehyolAccounts',JSON.stringify(accounts))}
 function setUser(u){user=u;if(u)localStorage.setItem('sehyolUser',u);else localStorage.removeItem('sehyolUser')}
 function me(){return accounts[user]}
+
 function authTab(t){
  $('loginBox').style.display=t=='login'?'block':'none';
  $('signupBox').style.display=t=='signup'?'block':'none';
@@ -200,12 +192,14 @@ function changePass(){
  saveAccounts();alert('Password badal gaya ✅');
 }
 function pick(a){me().avatar=a;saveAccounts();draw()}
+
 function reward(){
  let today=new Date().toDateString();
  if(me().reward==today)return;
  me().reward=today;me().coins=(me().coins||0)+50;saveAccounts();draw();
  alert('🎉 50 coins mil gaye!');
 }
+
 let missionList=[
  {id:'score',icon:'🐍',text:'Snake me 200 score banao',target:200,coins:30},
  {id:'baali',icon:'🌾',text:'10 baaliyan khao',target:10,coins:20},
@@ -232,27 +226,26 @@ function missionCoins(id){
  me().coins=(me().coins||0)+x.coins;saveAccounts();draw();
  alert('🎉 Mission poora! '+x.coins+' coins mil gaye 🪙');
 }
-function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+
+function show(id){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+ $(id).classList.add('on');
+ document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('on'));
+ let n=$('nav_'+id);if(n)n.classList.add('on');
+ window.scrollTo(0,0);
+}
 function modeRecord(m){return +localStorage.getItem('sehyolRecord_'+m)||0}
 function chipsBanao(){
- $('modeChips').innerHTML=modes.map(m=>'<button class="chip'+(m[0]==homeMode?' on':'')+'" onclick="modeBadlo(\''+m[0]+'\')">'+m[1]+'</button>').join('');
- $('lbChips').innerHTML=modes.map(m=>'<button class="chip'+(m[0]==lbMode?' on':'')+'" onclick="lbModeBadlo(\''+m[0]+'\')">'+m[1]+'</button>').join('');
+ $('modeChips').innerHTML=modes.map(m=>'<button class="chip'+(m[0]==homeMode?' on':'')+'" onclick="event.stopPropagation();modeBadlo(\''+m[0]+'\')">'+m[1]+'</button>').join('');
 }
 function modeBadlo(m){
- homeMode=m;localStorage.setItem('sehyolHomeMode',m);
- $('snakeRecord').innerText=modeRecord(m);chipsBanao();
+ homeMode=m;
+ localStorage.setItem('sehyolHomeMode',m);
+ localStorage.setItem('sehyolMode',m);
+ $('snakeRecord').innerText=modeRecord(m);
+ chipsBanao();
 }
-function kholoLeaderboard(){
- $('lbParda').style.display='block';
- lbModeBadlo(homeMode);
-}
-function lbModeBadlo(m){
- lbMode=m;chipsBanao();
- $('lbList').innerHTML='<li>Load ho raha hai...</li>';
- if(window.lbLoadHome)window.lbLoadHome(m);
- else setTimeout(()=>lbModeBadlo(m),800);
-}
-function bandLeaderboard(){$('lbParda').style.display='none'}
+
 function draw(){
  accounts=JSON.parse(localStorage.getItem('sehyolAccounts')||'{}');
  if(!user||!me()){$('auth').style.display='block';return}
@@ -270,29 +263,8 @@ function draw(){
  $('rewardBtn').disabled=p.reward==today;
 }
 draw();
-if('serviceWorker' in navigator){
- navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
-}
-if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
-</script>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
-function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('time khatam')),10000))])}
-window.lbLoadHome=async(m)=>{
- let list=document.getElementById('lbList');
- try{
-  let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',m))));
-  let best={};
-  s.forEach(d=>{let a=d.data(),k=(a.name||'').trim().toLowerCase();
-   if(!best[k]||a.score>best[k].score)best[k]=a});
-  let arr=Object.values(best).sort((a,b)=>b.score-a.score).slice(0,10);
-  list.innerHTML='';
-  if(!arr.length)list.innerHTML='<li>Abhi koi score nahi</li>';
-  arr.forEach(a=>{let li=document.createElement('li');li.textContent=(a.avatar||'👤')+' '+a.name+' - '+a.score;list.appendChild(li)});
- }catch(e){list.innerHTML='<li>Nahi khula: '+e.message+'</li>'}
-};
+let h=location.hash.slice(1);
+if(['games','record','profile'].includes(h))show(h);
 </script>
 </body>
 </html>
