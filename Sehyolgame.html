@@ -8,29 +8,45 @@
 body{font-family:sans-serif;background:linear-gradient(#2e7d32,#0d3311);color:#fff;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden;transition:.3s}
 body.theme-neon{background:radial-gradient(circle at top,#1a237e,#000)}
 body.theme-candy{background:linear-gradient(#ff80ab,#7e57c2)}
+body.theme-golden{background:radial-gradient(circle at top,#4a3200,#000)}
+body.theme-ocean{background:linear-gradient(#0288d1,#012a4a)}
+body.theme-ice{background:linear-gradient(#b3e5fc,#e1f5fe);color:#01579b}
 h1{font-size:23px;margin:9px 4px 4px 102px;text-align:left;text-shadow:2px 2px 4px #000;white-space:nowrap}
 body.theme-neon h1{text-shadow:0 0 12px #00e5ff,0 0 25px #d500f9}
+body.theme-golden h1{color:#ffd700;text-shadow:0 0 15px #ff8f00}
+body.theme-ice h1{text-shadow:2px 2px 4px #fff}
 h3{margin:5px auto;font-size:15px;background:rgba(0,0,0,.35);width:fit-content;padding:5px 14px;border-radius:20px}
+body.theme-ice h3{background:rgba(255,255,255,.7)}
 canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px);box-shadow:0 8px 25px rgba(0,0,0,.5)}
 body.theme-neon canvas{border-color:#00e5ff;box-shadow:0 0 20px #00e5ff,0 0 40px #d500f9}
-body.theme-candy canvas{border-color:#fff;box-shadow:0 8px 25px rgba(0,0,0,.35)}
+body.theme-candy canvas{border-color:#fff}
+body.theme-golden canvas{border-color:#ffd700;box-shadow:0 0 22px #ff8f00}
+body.theme-ocean canvas{border-color:#4fc3f7;box-shadow:0 0 22px #0288d1}
+body.theme-ice canvas{border-color:#fff;box-shadow:0 8px 25px rgba(1,87,155,.4)}
 button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:#fff;box-shadow:0 4px 0 #999;transition:.1s}
 button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #999}
 body.theme-neon button{background:#111;color:#00e5ff;box-shadow:0 0 12px #00e5ff}
 body.theme-neon button:active{background:#d500f9;color:#fff}
 body.theme-candy button{background:#fff0f6;color:#c2185b;box-shadow:0 4px 0 #f48fb1}
+body.theme-golden button{background:#1a1200;color:#ffd700;box-shadow:0 0 10px #ff8f00}
+body.theme-golden button:active{background:#ffd700;color:#000}
+body.theme-ocean button{background:#e1f5fe;color:#01579b;box-shadow:0 4px 0 #0288d1}
+body.theme-ice button{background:#fff;color:#0277bd;box-shadow:0 4px 0 #81d4fa}
 #dots{position:absolute;top:6px;left:8px;width:auto;height:42px;padding:0 14px;border-radius:22px;font-size:17px;font-weight:bold;z-index:10}
-.panel{display:none;position:absolute;left:8px;top:56px;z-index:9;background:rgba(0,0,0,.9);padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:260px;max-height:82dvh;overflow:auto}
+.panel{display:none;position:absolute;left:8px;top:56px;z-index:9;background:rgba(0,0,0,.9);color:#fff;padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:260px;max-height:82dvh;overflow:auto}
 .panel button{font-size:15px;font-weight:bold;width:100%;height:auto;padding:11px;margin:4px 0}
 .sub{display:none;background:rgba(255,255,255,.12);border-radius:12px;padding:5px}
 .sub button{font-size:15px;width:auto;padding:9px 12px}
 .sub .bara{width:100%}
 #restart{background:#ff9800;color:#fff}
-#msg{display:none;position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#c62828;padding:7px 16px;border-radius:20px;font-weight:bold;z-index:11}
+#msg{display:none;position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#c62828;color:#fff;padding:7px 16px;border-radius:20px;font-weight:bold;z-index:11}
 #pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center}
 #power{background:#ffeb3b;font-weight:bold}
 body.theme-neon #power{background:#d500f9;color:#fff;box-shadow:0 0 16px #d500f9}
 body.theme-candy #power{background:#ffeb3b;color:#c2185b}
+body.theme-golden #power{background:#ffd700;color:#000}
+body.theme-ocean #power{background:#ffeb3b;color:#01579b}
+body.theme-ice #power{background:#29b6f6;color:#fff}
 .khali{visibility:hidden}
 #parda,#lbParda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
 .dabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;width:290px;max-height:88dvh;overflow:auto;border-radius:20px;padding:20px}
@@ -49,9 +65,12 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <button onclick="kholoLB()">🏆 Leaderboard</button>
 <button id="themeBtn" onclick="toggleSub('themeSub')">🎨 Theme: 🌾 Khet ▾</button>
 <div class="sub" id="themeSub">
-<button class="bara" onclick="setTheme('khet','🌾 Khet')">🌾 Khet</button>
-<button class="bara" onclick="setTheme('neon','🌙 Neon')">🌙 Neon</button>
-<button class="bara" onclick="setTheme('candy','🍭 Candy')">🍭 Candy</button>
+<button onclick="setTheme('khet','🌾 Khet')">🌾 Khet</button>
+<button onclick="setTheme('neon','🌙 Neon')">🌙 Neon</button>
+<button onclick="setTheme('candy','🍭 Candy')">🍭 Candy</button>
+<button onclick="setTheme('golden','🥇 Golden')">🥇 Golden</button>
+<button onclick="setTheme('ocean','🌊 Ocean')">🌊 Ocean</button>
+<button onclick="setTheme('ice','❄️ Ice')">❄️ Ice</button>
 </div>
 <button id="snakeBtn" onclick="toggleSub('snakeSub')">🐍 Snake: 🌿 Hara ▾</button>
 <div class="sub" id="snakeSub">
@@ -147,14 +166,15 @@ function gintiShuru(){if(count>0)return;count=3;beep(500,.15,0);drawBoard();coun
 function moveSnake(a,b){if(count>0)return;if(wait){if(!(a==-1&&b==0)){dx=a;dy=b}queue=[];wait=false;drawBoard();return}let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
 function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(snake.some(s=>s.x==p.x&&s.y==p.y)||deewarPar(p));return p}
 function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||deewarPar(golden)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
-function eent(w){x.fillStyle=theme=='neon'?'#311b92':theme=='candy'?'#ba68c8':'#8d5524';x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle=theme=='neon'?'#00e5ff':theme=='candy'?'#fff':'#5d3a1a';x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()}
+function eent(w){let r={neon:['#311b92','#00e5ff'],candy:['#ba68c8','#fff'],golden:['#3e2723','#ffd700'],ocean:['#01579b','#4fc3f7'],ice:['#81d4fa','#fff']}[theme]||['#8d5524','#5d3a1a'];x.fillStyle=r[0];x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle=r[1];x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()}
 function drawBoard(){
-let rang=theme=='neon'?['#0d1026','#151a3d']:theme=='candy'?['#ffe3f1','#ffd1e8']:['#43a047','#388e3c'];
+let rang={neon:['#0d1026','#151a3d'],candy:['#ffe3f1','#ffd1e8'],golden:['#1a1200','#2a1d00'],ocean:['#01579b','#0277bd'],ice:['#ffffff','#e1f5fe']}[theme]||['#43a047','#388e3c'];
 for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=rang[(i+j)%2];x.fillRect(i*20,j*20,20,20)}
-if(theme=='khet'){x.font='11px serif';x.fillText('🌸',42,58);x.fillText('🌼',262,278);x.fillText('🌸',282,78);x.fillText('🌼',22,298)}
+let saj={khet:['🌸','🌼'],golden:['✨','🪙'],ocean:['🫧','🐚'],ice:['❄️','❄️'],candy:['🍬','🍭'],neon:['✨','💫']}[theme];
+x.font='11px serif';x.fillText(saj[0],42,58);x.fillText(saj[1],262,278);x.fillText(saj[0],282,78);x.fillText(saj[1],22,298);
 if(charo)for(let i=0;i<16;i++){eent({x:i,y:0});eent({x:i,y:15});eent({x:0,y:i});eent({x:15,y:i})}
 walls.forEach(eent);
-x.font='19px serif';x.fillText(theme=='neon'?'🍎':theme=='candy'?'🍬':'🌾',food.x*20,food.y*20+17);
+x.font='19px serif';x.fillText({neon:'🍎',candy:'🍬',golden:'🪙',ocean:'🐟',ice:'🍧'}[theme]||'🌾',food.x*20,food.y*20+17);
 if(golden){x.fillStyle=Math.floor(Date.now()/250)%2?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18)}
 x.shadowBlur=snakeStyle=='hara'?0:15;x.shadowColor=snakeStyle=='golden'?'#ffd700':snakeStyle=='ocean'?'#00b0ff':snakeStyle=='ice'?'#b3e5fc':'#00e5ff';
 for(let i=snake.length-1;i>=0;i--){let s=snake[i],cx=s.x*20+10,cy=s.y*20+10,r=i==0?12:11-i/snake.length*5,g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);
@@ -199,7 +219,7 @@ function setSpeed(v,n){ms=v;speedBtn.innerText='⚡ Speed: '+n+' ▾';speedSub.s
 let sx,sy;
 c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
 c.addEventListener('touchend',e=>{let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;if(Math.abs(ex)<20&&Math.abs(ey)<20)return;if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1)});
-setTheme(theme,theme=='neon'?'🌙 Neon':theme=='candy'?'🍭 Candy':'🌾 Khet');
+setTheme(theme,{khet:'🌾 Khet',neon:'🌙 Neon',candy:'🍭 Candy',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'}[theme]);
 setSnake(snakeStyle,{hara:'🌿 Hara',neon:'🌙 Neon',candy:'🍭 Rainbow',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'}[snakeStyle]);
 reset();
 if(!localStorage.getItem('playerName'))lbParda.style.display='block';
