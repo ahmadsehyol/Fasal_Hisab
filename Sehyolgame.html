@@ -77,8 +77,8 @@ let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false,sent=false;
 let levelChoice='none',level=0,record=0;
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
-function modeKey(){return level==0?(charo?'wall':'free'):'level'+level}
-function modeNaam(){return level==0?(charo?'Wall Mode':'Free Mode'):'Level '+level}
+function modeKey(){return levelChoice=='auto'?'auto':level==0?(charo?'wall':'free'):'level'+level}
+function modeNaam(){return levelChoice=='auto'?'Auto Level':level==0?(charo?'Wall Mode':'Free Mode'):'Level '+level}
 function recordKey(){return 'sehyolRecord_'+modeKey()}
 function recordLoad(){record=+localStorage.getItem(recordKey())||0;document.getElementById('record').innerText=record}
 recordLoad();
@@ -101,7 +101,7 @@ else{levelChoice=m;level=m;charo=false;modeBtn.innerText='🎮 Game Mode: Level 
 walls=deewarein(level);modeSub.style.display='none';levelDikhao();if(!playing)reset()}
 function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&!sent&&window.lbSave){sent=true;lbSave(score,modeKey())}}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
-function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=level==0?(charo?'Wall':'Free'):level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
+function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=levelChoice=='auto'?'Auto - Level '+level:level==0?(charo?'Wall':'Free'):level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
 function bandDabba(){parda.style.display='none'}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbTitle.innerText='🏆 '+modeNaam();lbParda.style.display='block';if(window.lbLoad)lbLoad(modeKey())}
 function bandLB(){naamSave2();lbParda.style.display='none'}
