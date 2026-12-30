@@ -1,141 +1,53 @@
-<!DOCTYPE html>
-<html lang="ur">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Sehyol Games</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1b5e20">
-<style>
-*{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height:100dvh;padding-bottom:78px}
-.top{display:flex;align-items:center;gap:10px;padding:14px}
-.avatar{font-size:42px;background:white;border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
-.top h2{margin:0;font-size:20px}.top p{margin:2px 0;opacity:.9}
-.coin{margin-left:auto;background:#ffeb3b;color:black;font-weight:bold;padding:9px 13px;border-radius:20px}
-.card{background:rgba(255,255,255,.14);margin:12px;padding:16px;border-radius:20px}
-.game{display:flex;align-items:center;gap:14px}
-.game .icon{font-size:52px}
-.game h3{margin:0;font-size:23px}.game p{margin:4px 0;opacity:.9}
-.play{margin-left:auto;background:#76ff03;border:none;font-size:17px;font-weight:bold;padding:13px 18px;border-radius:14px}
-.play:active,.big:active{transform:scale(.96)}
-.big{width:100%;background:#ffeb3b;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px}
-input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-radius:12px}
-.avatars{font-size:34px;text-align:center;letter-spacing:8px}
-.avatars span{cursor:pointer}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex;z-index:5}
-.nav button{flex:1;background:none;border:none;color:white;font-size:14px;padding:10px 2px}
-.nav button b{display:block;font-size:24px}
-.page{display:none}.page.on{display:block}
-#splash{position:fixed;inset:0;background:#1b5e20;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;text-align:center}
-#lock{position:fixed;inset:0;background:#123d17;z-index:15;display:none;padding:24px;text-align:center}
-.row{display:flex;justify-content:space-between;font-size:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.25)}
-</style>
-</head>
-<body>
-
-<div id="splash"><div style="font-size:80px">🎮</div><b>Sehyol Games</b><p id="salam"></p></div>
-
-<div id="lock">
-<div style="font-size:70px" id="lockAvatar">😎</div>
-<h2 id="lockName"></h2>
-<p>Password likho 🔒</p>
-<input id="lockPass" type="password" placeholder="Password">
-<button class="big" onclick="unlock()">Kholna Hai ▶️</button>
-</div>
-
-<div class="top">
-<div class="avatar" id="avatar">😎</div>
-<div><h2 id="hello">Assalam o Alaikum!</h2><p id="level">Level 1</p></div>
-<div class="coin">⭐ <span id="coins">0</span></div>
-</div>
-
-<section id="home" class="page on">
-<div class="card">
-<h3 style="margin-top:0">🎁 Roz Ka Inaam</h3>
-<p>Roz app kholo, 50 coins lo!</p>
-<button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo ⭐</button>
-</div>
-<div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Record: <b id="snakeRecord">0</b> 🏆</p></div><button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
-<div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Dost ke saath khelo</p></div><button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
-<div class="card game"><div class="icon">🔜</div><div><h3>Nayi Game</h3><p>Jald aa rahi hai</p></div></div>
-</section>
-
-<section id="games" class="page">
-<div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Chawal ki baali khao 🌾</p></div><button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
-<div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Teen nishan ek line me</p></div><button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
-</section>
-
-<section id="board" class="page">
-<div class="card">
-<h3 style="margin-top:0">🏆 Mera Record</h3>
-<div class="row"><span>🐍 Snake Record</span><b id="snakeRecord2">0</b></div>
-<div class="row"><span>⭐ Coins</span><b id="coins2">0</b></div>
-<div class="row"><span>🎚️ Level</span><b id="level2">1</b></div>
-<p>Doston wala Leaderboard Snake game ke andar hai.</p>
-<button class="big" onclick="location.href='Sehyolgame.html'">Leaderboard Dekho 🏆</button>
-</div>
-</section>
-
-<section id="profile" class="page">
-<div class="card" style="text-align:center">
-<div class="avatar" id="avatar2" style="margin:auto;width:90px;height:90px;font-size:58px">😎</div>
-<h2 id="profileName">Ahmad</h2>
-<div class="avatars">
-<span onclick="pick('😎')">😎</span><span onclick="pick('🦁')">🦁</span><span onclick="pick('🐯')">🐯</span><span onclick="pick('🚜')">🚜</span><span onclick="pick('🌾')">🌾</span>
-</div>
-<input id="name" placeholder="Apna naam">
-<input id="pass" type="password" placeholder="Naya password (khali choro to purana rahega)">
-<button class="big" onclick="saveProfile()">Profile Save Karo 💾</button>
-</div>
-</section>
-
-<nav class="nav">
-<button onclick="show('home')"><b>🏠</b>Home</button>
-<button onclick="show('games')"><b>🎮</b>Games</button>
-<button onclick="show('board')"><b>🏆</b>Record</button>
-<button onclick="show('profile')"><b>👤</b>Profile</button>
-</nav>
-
 <script>
+const $=id=>document.getElementById(id);
 let p=JSON.parse(localStorage.getItem('sehyolProfile')||'{"name":"Ahmad","avatar":"😎","pass":"","coins":0,"reward":""}');
 let record=localStorage.getItem('sehyolRecord')||localStorage.getItem('snakeRecord')||0;
 function save(){localStorage.setItem('sehyolProfile',JSON.stringify(p))}
 function draw(){
  let lv=Math.floor(p.coins/200)+1;
- avatar.innerText=avatar2.innerText=p.avatar;
- hello.innerText='Assalam o Alaikum, '+p.name+'!';
- profileName.innerText=p.name; name.value=p.name;
- coins.innerText=coins2.innerText=p.coins;
- level.innerText='Level '+lv; level2.innerText=lv;
- snakeRecord.innerText=snakeRecord2.innerText=record;
- salam.innerText='Assalam o Alaikum, '+p.name+'!';
+ $('avatar').innerText=$('avatar2').innerText=p.avatar;
+ $('hello').innerText='Assalam o Alaikum, '+p.name+'!';
+ $('profileName').innerText=p.name;
+ $('name').value=p.name;
+ $('coins').innerText=$('coins2').innerText=p.coins;
+ $('level').innerText='Level '+lv;
+ $('level2').innerText=lv;
+ $('snakeRecord').innerText=$('snakeRecord2').innerText=record;
+ $('salam').innerText='Assalam o Alaikum, '+p.name+'!';
  let today=new Date().toDateString();
- rewardBtn.innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo ⭐';
- rewardBtn.disabled=p.reward==today;
+ $('rewardBtn').innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo ⭐';
+ $('rewardBtn').disabled=p.reward==today;
 }
-function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+function show(id){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));
+ $(id).classList.add('on');window.scrollTo(0,0);
+}
 function pick(a){p.avatar=a;save();draw()}
 function saveProfile(){
- if(name.value.trim())p.name=name.value.trim();
- if(pass.value)p.pass=pass.value;
- pass.value='';save();draw();alert('Profile save ho gayi ✅');
+ let n=$('name').value.trim();
+ if(n)p.name=n;
+ if($('pass').value)p.pass=$('pass').value;
+ $('pass').value='';save();draw();
+ alert('Profile save ho gayi ✅');
 }
 function reward(){
  let today=new Date().toDateString();
  if(p.reward==today)return;
- p.reward=today;p.coins+=50;save();draw();alert('🎉 50 coins mil gaye!');
+ p.reward=today;p.coins+=50;save();draw();
+ alert('🎉 50 coins mil gaye!');
 }
 function unlock(){
- if(lockPass.value==p.pass){lock.style.display='none';sessionStorage.setItem('sehyolOpen','1')}
- else alert('Password galat hai ❌');
+ if($('lockPass').value==p.pass){
+  $('lock').style.display='none';
+  sessionStorage.setItem('sehyolOpen','1');
+ }else alert('Password galat hai ❌');
 }
 draw();
-setTimeout(()=>splash.style.display='none',1300);
+setTimeout(()=>$('splash').style.display='none',1300);
 if(p.pass&&!sessionStorage.getItem('sehyolOpen')){
- lockAvatar.innerText=p.avatar;lockName.innerText=p.name;lock.style.display='block';
+ $('lockAvatar').innerText=p.avatar;
+ $('lockName').innerText=p.name;
+ $('lock').style.display='block';
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
-</body>
-</html>
