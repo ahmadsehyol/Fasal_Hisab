@@ -55,6 +55,7 @@ body.theme-ice #power{background:#29b6f6;color:#fff}
 .dabba div{font-size:19px;margin:6px 0}
 .big{width:100%;height:auto;padding:12px;font-size:18px;font-weight:bold;background:#2e7d32;color:#fff;margin-top:10px}
 #reviveBtn{background:#e53935;display:none}
+#dabbaEarn{color:#e65100;font-weight:bold}
 input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-radius:12px;text-align:center;margin-top:8px}
 #lbMsg{font-size:14px;color:#2e7d32;min-height:18px}
 #lbList{text-align:left;font-size:17px}
@@ -109,11 +110,12 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <div>🎮 Level: <b id="dabbaLevel">Free</b></div>
 <div>⭐ Score: <b id="dabbaScore">0</b></div>
 <div>🏆 High Score: <b id="dabbaRecord">0</b></div>
+<div id="dabbaEarn">🪙 +0 coins mile!</div>
 <div>🪙 Coins: <b id="dabbaCoins">0</b></div>
 <input id="lbName" maxlength="20" placeholder="Apna naam likho" oninput="naamSave()">
 <div id="lbMsg"></div>
 <button class="big" id="reviveBtn" onclick="revive()">❤️ 100 Coins De Kar Zinda Ho Jao</button>
-<button class="big" onclick="bandDabba()">OK</button>
+<button class="big" onclick="bandDabba()">OK, Coins Lo 🪙</button>
 </div></div>
 <div id="lbParda"><div class="dabba">
 <h2 id="lbTitle">🏆 Leaderboard</h2>
@@ -174,14 +176,19 @@ modeSub.style.display='none';
 clearInterval(timer);clearInterval(countTimer);timer=null;count=0;bgStop();playing=paused=wait=false;power.innerText='▶️';reset()}
 function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&!sent&&!deadPending&&window.lbSave){sent=true;lbSave(score,modeKey())}}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
-function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=levelChoice=='auto'?'Auto - Level '+level:level==0?(charo?'Wall':'Free'):level;dabbaScore.innerText=score;dabbaRecord.innerText=Math.max(record,score);coinsDikhao();
+function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=levelChoice=='auto'?'Auto - Level '+level:level==0?(charo?'Wall':'Free'):level;dabbaScore.innerText=score;dabbaRecord.innerText=Math.max(record,score);
+dabbaEarn.innerText='🪙 +'+Math.floor(score/30)+' coins mile! (30 score = 1 coin)';
+coinsDikhao();
 reviveBtn.style.display=(!revived&&score>0&&myCoins()>=100)?'block':'none';
 lbMsg.innerText=reviveBtn.style.display=='block'?'❤️ Chaho to 100 coins de kar yahi se aage khelo':(localStorage.getItem('playerName')?'':'Naam likho, score khud chala jayega');
 parda.style.display='block'}
 function bandDabba(){
 if(deadPending){deadPending=false;
+ let earn=Math.floor(score/30);
+ if(earn>0)saveAcc(p=>p.coins=(p.coins||0)+earn);
  if(score>record){record=score;localStorage.setItem(recordKey(),score);document.getElementById('record').innerText=record}
  if(score>0&&localStorage.getItem('playerName')&&!sent&&window.lbSave){sent=true;lbSave(score,modeKey())}
+ coinsDikhao();
 }
 parda.style.display='none'}
 function revive(){
