@@ -59,6 +59,15 @@ body.theme-ice #power{background:#29b6f6;color:#fff}
 input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-radius:12px;text-align:center;margin-top:8px}
 #lbMsg{font-size:14px;color:#2e7d32;min-height:18px}
 #lbList{text-align:left;font-size:17px}
+#popBg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+#pop{background:linear-gradient(#2e7d32,#14551c);border:3px solid #ffeb3b;border-radius:26px;padding:26px 22px;text-align:center;width:100%;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:popIn .25s;color:#fff}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#popEmoji{font-size:64px}
+#popMsg{font-size:20px;font-weight:bold;margin:12px 0 20px;line-height:1.4;white-space:pre-line}
+.popBtns{display:flex;gap:10px}
+.popBtns button{flex:1;width:auto;height:auto;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px;box-shadow:none}
+#popOk{background:#ffeb3b;color:black}
+#popNo{background:rgba(255,255,255,.25);color:white;display:none}
 </style></head>
 <body>
 <button id="homeBtn" onclick="location.href='Home.html'">🏠 Home</button>
@@ -69,21 +78,21 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <button onclick="kholoLB()">🏆 Leaderboard</button>
 <button id="themeBtn" onclick="toggleSub('themeSub')">🎨 Theme: 🌾 Khet ▾</button>
 <div class="sub" id="themeSub">
-<button onclick="setTheme('khet','🌾 Khet')">🌾 Khet</button>
-<button onclick="setTheme('neon','🌙 Neon')">🌙 Neon</button>
-<button onclick="setTheme('candy','🍭 Candy')">🍭 Candy</button>
-<button onclick="setTheme('golden','🥇 Golden')">🥇 Golden</button>
-<button onclick="setTheme('ocean','🌊 Ocean')">🌊 Ocean</button>
-<button onclick="setTheme('ice','❄️ Ice')">❄️ Ice</button>
+<button id="th-khet" onclick="setTheme('khet','🌾 Khet')">🌾 Khet</button>
+<button id="th-neon" onclick="setTheme('neon','🌙 Neon')">🌙 Neon</button>
+<button id="th-candy" onclick="setTheme('candy','🍭 Candy')">🍭 Candy</button>
+<button id="th-golden" onclick="setTheme('golden','🥇 Golden')">🥇 Golden</button>
+<button id="th-ocean" onclick="setTheme('ocean','🌊 Ocean')">🌊 Ocean</button>
+<button id="th-ice" onclick="setTheme('ice','❄️ Ice')">❄️ Ice</button>
 </div>
 <button id="snakeBtn" onclick="toggleSub('snakeSub')">🐍 Snake: 🌿 Hara ▾</button>
 <div class="sub" id="snakeSub">
-<button onclick="setSnake('hara','🌿 Hara')">🌿 Hara</button>
-<button onclick="setSnake('neon','🌙 Neon')">🌙 Neon</button>
-<button onclick="setSnake('ice','❄️ Ice')">❄️ Ice</button>
-<button onclick="setSnake('golden','🥇 Golden')">🥇 Golden 🪙200</button>
-<button onclick="setSnake('ocean','🌊 Ocean')">🌊 Ocean 🪙300</button>
-<button onclick="setSnake('candy','🍭 Rainbow')">🍭 Rainbow 🪙500</button>
+<button id="sk-hara" onclick="setSnake('hara','🌿 Hara')">🌿 Hara</button>
+<button id="sk-neon" onclick="setSnake('neon','🌙 Neon')">🌙 Neon</button>
+<button id="sk-ice" onclick="setSnake('ice','❄️ Ice')">❄️ Ice</button>
+<button id="sk-golden" onclick="setSnake('golden','🥇 Golden')">🥇 Golden</button>
+<button id="sk-ocean" onclick="setSnake('ocean','🌊 Ocean')">🌊 Ocean</button>
+<button id="sk-candy" onclick="setSnake('candy','🍭 Rainbow')">🍭 Rainbow</button>
 </div>
 <button id="modeBtn" onclick="toggleSub('modeSub')">🎮 Game Mode: Free Mode ▾</button>
 <div class="sub" id="modeSub">
@@ -123,32 +132,68 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <ol id="lbList"><li>Load ho raha hai...</li></ol>
 <button class="big" onclick="bandLB()">Band Karo</button>
 </div></div>
+<div id="popBg"><div id="pop">
+<div id="popEmoji">🎉</div>
+<div id="popMsg"></div>
+<div class="popBtns">
+<button id="popNo" onclick="popBand()">Nahi ❌</button>
+<button id="popOk" onclick="popHaan()">Theek Hai 👍</button>
+</div>
+</div></div>
 <script>
+let popFn=null;
+function popup(emoji,msg){popFn=null;popEmoji.innerText=emoji;popMsg.innerText=msg;popNo.style.display='none';popOk.innerText='Theek Hai 👍';popBg.style.display='flex'}
+function poochho(emoji,msg,fn){popFn=fn;popEmoji.innerText=emoji;popMsg.innerText=msg;popNo.style.display='block';popOk.innerText='Haan ✅';popBg.style.display='flex'}
+function popBand(){popBg.style.display='none';popFn=null}
+function popHaan(){let f=popFn;popBand();if(f)f()}
 let c=document.getElementById('game'),x=c.getContext('2d');
 let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false,sent=false,pop=null,revived=false,deadPending=false;
 let levelChoice='none',level=0,record=0,theme=localStorage.getItem('sehyolTheme')||'khet',snakeStyle=localStorage.getItem('sehyolSnake')||'hara';
-let skinPrice={golden:200,ocean:300,candy:500};
+let skinPrice={neon:500,ice:1000,golden:1500,ocean:2000,candy:2500};
+let themePrice={neon:500,candy:1000,golden:1500,ocean:2000,ice:2500};
+let skinNaam={hara:'🌿 Hara',neon:'🌙 Neon',ice:'❄️ Ice',golden:'🥇 Golden',ocean:'🌊 Ocean',candy:'🍭 Rainbow'};
+let themeNaam={khet:'🌾 Khet',neon:'🌙 Neon',candy:'🍭 Candy',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'};
 function accounts(){return JSON.parse(localStorage.getItem('sehyolAccounts')||'{}')}
 function myAcc(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?a[u]:null}
 function saveAcc(fn){let a=accounts(),u=localStorage.getItem('sehyolUser');if(!u||!a[u])return false;fn(a[u]);localStorage.setItem('sehyolAccounts',JSON.stringify(a));coinsDikhao();return true}
 function myCoins(){let a=myAcc();return a?a.coins||0:0}
 function coinsDikhao(){document.getElementById('coins').innerText=myCoins();dabbaCoins.innerText=myCoins()}
+function haiSkinId(s){let a=myAcc();return !skinPrice[s]||(a&&a.skins&&a.skins.includes(s))}
+function haiThemeId(t){let a=myAcc();return !themePrice[t]||(a&&a.themes&&a.themes.includes(t))}
+function talaLagao(){
+for(let id in themeNaam){let b=document.getElementById('th-'+id);if(b)b.innerText=themeNaam[id]+(haiThemeId(id)?'':' 🔒🪙'+themePrice[id])}
+for(let id in skinNaam){let b=document.getElementById('sk-'+id);if(b)b.innerText=skinNaam[id]+(haiSkinId(id)?'':' 🔒🪙'+skinPrice[id])}
+}
 function missionBarhao(id,v){let today=new Date().toDateString(),m=JSON.parse(localStorage.getItem('sehyolMission')||'{}');if(m.date!=today)m={date:today,score:0,baali:0,star:0,claimed:{}};if(id=='score')m.score=Math.max(m.score||0,v);else m[id]=(m[id]||0)+v;localStorage.setItem('sehyolMission',JSON.stringify(m))}
 let acc0=myAcc();
 if(acc0){localStorage.setItem('playerName',acc0.name);localStorage.setItem('playerAvatar',acc0.avatar||'👤')}
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
 coinsDikhao();
-function setTheme(t,n){theme=t;localStorage.setItem('sehyolTheme',t);document.body.className='theme-'+t;themeBtn.innerText='🎨 Theme: '+n+' ▾';themeSub.style.display='none';if(snake)drawBoard()}
-function setSnake(s,n,load){
-let price=skinPrice[s]||0,a=myAcc(),owned=!price||(a&&a.skins&&a.skins.includes(s));
-if(!owned){
- if(load){s='hara';n='🌿 Hara'}
+function setTheme(t,n,load){
+let price=themePrice[t]||0;
+if(!haiThemeId(t)){
+ if(load){t='khet';n=themeNaam.khet}
  else{
-  if(!a){alert('Pehle Home se Login karo 👤');return}
-  if(myCoins()<price){alert('Coins kam hain 🪙\nIs skin ke '+price+' coins chahiye, tumhare paas '+myCoins()+' hain');return}
-  if(!confirm(n+' skin '+price+' coins me khareedo? 🪙'))return;
-  saveAcc(p=>{p.coins-=price;p.skins=p.skins||[];p.skins.push(s)});
-  alert('🎉 Skin mil gayi!');
+  if(!myAcc()){popup('👤','Pehle Home se\nLogin karo');return}
+  if(myCoins()<price){popup('🪙','Coins kam hain!\nIs theme ke '+price+' coins chahiye,\ntumhare paas '+myCoins()+' hain');return}
+  poochho('🎨',n+' Theme\n'+price+' coins me khareedo?',()=>{
+   saveAcc(p=>{p.coins-=price;p.themes=p.themes||[];p.themes.push(t)});
+   talaLagao();setTheme(t,n);popup('🎉','Theme mil gayi\naur lag bhi gayi!');
+  });return;
+ }
+}
+theme=t;localStorage.setItem('sehyolTheme',t);document.body.className='theme-'+t;themeBtn.innerText='🎨 Theme: '+n+' ▾';themeSub.style.display='none';if(snake)drawBoard()}
+function setSnake(s,n,load){
+let price=skinPrice[s]||0;
+if(!haiSkinId(s)){
+ if(load){s='hara';n=skinNaam.hara}
+ else{
+  if(!myAcc()){popup('👤','Pehle Home se\nLogin karo');return}
+  if(myCoins()<price){popup('🪙','Coins kam hain!\nIs skin ke '+price+' coins chahiye,\ntumhare paas '+myCoins()+' hain');return}
+  poochho('🐍',n+' Skin\n'+price+' coins me khareedo?',()=>{
+   saveAcc(p=>{p.coins-=price;p.skins=p.skins||[];p.skins.push(s)});
+   talaLagao();setSnake(s,n);popup('🎉','Skin mil gayi\naur lag bhi gayi!');
+  });return;
  }
 }
 snakeStyle=s;localStorage.setItem('sehyolSnake',s);snakeBtn.innerText='🐍 Snake: '+n+' ▾';snakeSub.style.display='none';if(snake)drawBoard()}
@@ -193,7 +238,7 @@ if(deadPending){deadPending=false;
 }
 parda.style.display='none'}
 function revive(){
-if(myCoins()<100)return alert('Coins kam hain 🪙');
+if(myCoins()<100){popup('🪙','Coins kam hain!');return}
 saveAcc(p=>p.coins-=100);
 revived=true;deadPending=false;parda.style.display='none';
 snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];golden=null;
@@ -201,7 +246,7 @@ if(snake.some(s=>s.x==food.x&&s.y==food.y)||deewarPar(food))food=khaliJagah();
 playing=true;paused=false;wait=true;power.innerText='⏸️';
 clearInterval(timer);timer=setInterval(draw,ms);
 beep(659,.12,0);beep(880,.12,.12);beep(1174,.3,.24);bgStart();drawBoard();
-alert('❤️ Zinda ho gaye! Direction dabao, game chalegi')}
+popup('❤️','Zinda ho gaye!\nDirection dabao,\ngame chalegi')}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbTitle.innerText='🏆 '+modeNaam();lbParda.style.display='block';if(window.lbLoad)lbLoad(modeKey())}
 function bandLB(){naamSave2();lbParda.style.display='none'}
 function togglePanel(){if(playing&&!paused&&!wait){msg.style.display='block';setTimeout(()=>msg.style.display='none',1500);return}settingPanel.style.display=settingPanel.style.display=='block'?'none':'block'}
@@ -240,42 +285,3 @@ x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(cx-3,cy-4,2.2,0,7);x.fil
 if(i==0){x.shadowBlur=0;x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();let px=dy,py=dx;[-1,1].forEach(k=>{let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill()})}}
 x.shadowBlur=0;
 if(pop&&Date.now()-pop.t<700){x.fillStyle='#ffeb3b';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText(pop.text,pop.x*20+10,pop.y*20-(Date.now()-pop.t)/35);x.textAlign='left'}
-if(wait&&count==0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.textAlign='center';x.font='bold 42px sans-serif';x.fillText(revived?'❤️ Zinda!':'Level '+level,160,175);x.textAlign='left'}
-if(count>0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.font='bold 110px sans-serif';x.textAlign='center';x.fillText(count,160,200);x.textAlign='left'}}
-function draw(){
-if(wait||count>0)return;
-if(golden&&Date.now()>goldenTime)golden=null;
-if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
-let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
-if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=wait=false;power.innerText='▶️';deadPending=true;
-if(score>record){beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
-else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
-snake.unshift(head);let khaya=false;
-if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;missionBarhao('baali',1);missionBarhao('score',score);pop={x:head.x,y:head.y,text:'+10 ✨',t:Date.now()};document.getElementById('score').innerText=score;food=khaliJagah();
-if(levelChoice=='auto'&&khaye%9==0&&level<5){level++;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];golden=null;food=khaliJagah();wait=true;beep(659,.12,.1);beep(880,.12,.22);beep(1174,.3,.34)}
-else if(khaye%5==0&&!golden)goldenBanao()}
-if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);beep(1568,.25,.18);khaya=true;golden=null;score+=50;missionBarhao('star',1);missionBarhao('score',score);pop={x:head.x,y:head.y,text:'+50 ⭐',t:Date.now()};document.getElementById('score').innerText=score}
-if(!khaya)snake.pop();drawBoard()}
-function startGame(){bandPanel();bandDabba();bandLB();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();
-if(count>0)return;
-if(playing&&wait){wait=false;power.innerText='⏸️';drawBoard();return}
-if(!playing){beep(500,.12,0);beep(500,.12,.25);beep(500,.12,.5);beep(1000,.35,.75);reset();playing=true;paused=false;power.innerText='⏸️';timer=setInterval(draw,ms);setTimeout(()=>{if(playing&&!paused)bgStart()},1100)}
-else if(!paused){paused=true;clearInterval(timer);timer=null;bgStop();power.innerText='▶️';drawBoard()}
-else{paused=false;if(golden)goldenTime=Date.now()+6000;power.innerText='⏸️';wait=true;timer=setInterval(draw,ms);gintiShuru();setTimeout(()=>{if(playing&&!paused)bgStart()},2200);drawBoard()}}
-function restartGame(){clearInterval(timer);clearInterval(countTimer);count=0;timer=null;bgStop();playing=paused=wait=false;startGame()}
-function setSpeed(v,n){ms=v;speedBtn.innerText='⚡ Speed: '+n+' ▾';speedSub.style.display='none';if(playing&&!paused){clearInterval(timer);timer=setInterval(draw,ms)}}
-let sx,sy;
-c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
-c.addEventListener('touchend',e=>{let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;if(Math.abs(ex)<20&&Math.abs(ey)<20)return;if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1)});
-setTheme(theme,{khet:'🌾 Khet',neon:'🌙 Neon',candy:'🍭 Candy',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'}[theme]);
-setSnake(snakeStyle,{hara:'🌿 Hara',neon:'🌙 Neon',candy:'🍭 Rainbow',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'}[snakeStyle],true);
-reset();
-if(!localStorage.getItem('playerName'))lbParda.style.display='block';
-</script>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,addDoc,getDocs,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
-let abMode='free';
-function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('time khatam')),10000))])}
-window.lbLoad=async(m)=>{abMode=m||abMode;lbList.innerHTML='<li>Load ho raha hai...</li>';try{let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',abMode))));let best={};s.forEach(d=>{let a=d.data(),k=(a.name||'').trim().toLowerCase();if(!best[k]||a.score>best[k].score)best[k]=a});let arr=Object.values(best).sort((a,b)=>b.score-a.score).slice(0,10);lbList.innerHTML='';if(!arr.length)lbList.innerHTML='<li>Abhi koi score nahi</li>';arr.forEach(a=>{let li=document.createElement('li');li.textContent=(a.avatar||'👤')+' '+a.name+' - '+a.score;lbList.appendChild(li)})}
