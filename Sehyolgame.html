@@ -327,8 +327,13 @@ function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(n
 window.lbLoad=async(m)=>{abMode=m||abMode;lbList.innerHTML='<li>Load ho raha hai...</li>';
 try{
 let snap=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',abMode))));
-let rows=[];snap.forEach(d=>rows.push(d.data()));
-rows.sort((a,b)=>b.score-a.score);
+let best={};
+snap.forEach(d=>{
+ let r=d.data(),key=(r.name||'').trim().toLowerCase();
+ if(!key)return;
+ if(!best[key]||r.score>best[key].score)best[key]=r;
+});
+let rows=Object.values(best).sort((a,b)=>b.score-a.score);
 lbList.innerHTML=rows.length?rows.slice(0,10).map(r=>'<li>'+(r.avatar||'👤')+' '+r.name+' ⭐ <b>'+r.score+'</b></li>').join(''):'<li>Abhi koi score nahi, pehle tum khelo 🎮</li>';
 }catch(e){lbList.innerHTML='<li>Load nahi hua, internet check karo 📶</li>'}};
 window.lbSave=async(score,mode)=>{
