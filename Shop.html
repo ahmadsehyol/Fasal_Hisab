@@ -23,6 +23,15 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 .nav button{flex:1;background:none;border:none;color:white;font-size:13px;padding:8px 0 10px}
 .nav button span{display:block;font-size:24px}
 .nav button.on{color:#ffeb3b;font-weight:bold}
+#popBg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
+#pop{background:linear-gradient(#2e7d32,#14551c);border:3px solid #ffeb3b;border-radius:26px;padding:26px 22px;text-align:center;width:100%;max-width:340px;box-shadow:0 10px 40px rgba(0,0,0,.5);animation:popIn .25s}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+#popEmoji{font-size:64px}
+#popMsg{font-size:20px;font-weight:bold;margin:12px 0 20px;line-height:1.4;white-space:pre-line}
+.popBtns{display:flex;gap:10px}
+.popBtns button{flex:1;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px}
+#popOk{background:#ffeb3b;color:black}
+#popNo{background:rgba(255,255,255,.25);color:white;display:none}
 </style>
 </head>
 <body>
@@ -41,7 +50,24 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 <button onclick="location.href='Home.html#profile'"><span>👤</span>Profile</button>
 </div>
 
+<div id="popBg">
+<div id="pop">
+<div id="popEmoji">🎉</div>
+<div id="popMsg"></div>
+<div class="popBtns">
+<button id="popNo" onclick="popBand()">Nahi ❌</button>
+<button id="popOk" onclick="popHaan()">Theek Hai 👍</button>
+</div>
+</div>
+</div>
+
 <script>
+let popFn=null;
+function popup(emoji,msg){popFn=null;document.getElementById('popEmoji').innerText=emoji;document.getElementById('popMsg').innerText=msg;document.getElementById('popNo').style.display='none';document.getElementById('popOk').innerText='Theek Hai 👍';document.getElementById('popBg').style.display='flex'}
+function poochho(emoji,msg,fn){popFn=fn;document.getElementById('popEmoji').innerText=emoji;document.getElementById('popMsg').innerText=msg;document.getElementById('popNo').style.display='block';document.getElementById('popOk').innerText='Haan ✅';document.getElementById('popBg').style.display='flex'}
+function popBand(){document.getElementById('popBg').style.display='none';popFn=null}
+function popHaan(){let f=popFn;popBand();if(f)f()}
+
 let skins=[
  {id:'hara',name:'🌿 Hara Snake',desc:'Asli wali hari snake',price:0,colors:['#c6ff00','#76c900','#5da800','#76c900']},
  {id:'neon',name:'🌙 Neon Snake',desc:'Andhere me chamakti hai',price:0,colors:['#00e5ff','#d500f9','#00e5ff','#d500f9']},
@@ -68,16 +94,17 @@ function draw(){
   return '<div class="card"><div><div class="preview">'+s.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><h3>'+s.name+'</h3><p>'+s.desc+'</p></div>'+btn+'</div>';
  }).join('');
 }
-function kamCoins(price){alert('Coins kam hain 🪙\nIs skin ke '+price+' coins chahiye, tumhare paas '+(me().coins||0)+' hain')}
+function kamCoins(price){popup('🪙','Coins kam hain!\nIs skin ke '+price+' coins chahiye,\ntumhare paas '+(me().coins||0)+' hain')}
 function khareedo(id){
  let s=skins.find(a=>a.id==id);
- if(!confirm(s.name+' '+s.price+' coins me khareedo? 🪙'))return;
- save(p=>{p.coins-=s.price;p.skins=p.skins||[];p.skins.push(id)});
- localStorage.setItem('sehyolSnake',id);
- alert('🎉 Skin mil gayi aur lag bhi gayi!');
- draw();
+ poochho('🛒',s.name+'\n'+s.price+' coins me khareedo?',()=>{
+  save(p=>{p.coins-=s.price;p.skins=p.skins||[];p.skins.push(id)});
+  localStorage.setItem('sehyolSnake',id);
+  draw();
+  popup('🎉','Skin mil gayi\naur lag bhi gayi!');
+ });
 }
-function lagao(id){localStorage.setItem('sehyolSnake',id);draw();alert('✅ Skin lag gayi, ab Snake khelo!')}
+function lagao(id){localStorage.setItem('sehyolSnake',id);draw();popup('🐍','Skin lag gayi!\nAb Snake khelo ▶️')}
 draw();
 </script>
 </body>
