@@ -39,6 +39,7 @@ body.theme-ice button{background:#fff;color:#0277bd;box-shadow:0 4px 0 #81d4fa}
 .sub button{font-size:15px;width:auto;padding:9px 12px}
 .sub .bara{width:100%}
 #restart{background:#ff9800;color:#fff}
+#homeBtn{background:#2e7d32;color:#fff}
 #msg{display:none;position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#c62828;color:#fff;padding:7px 16px;border-radius:20px;font-weight:bold;z-index:11}
 #pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center}
 #power{background:#ffeb3b;font-weight:bold}
@@ -61,6 +62,7 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <button id="dots" onclick="togglePanel()">Setting</button>
 <div id="msg">⏸️ Pehle game roko</div>
 <div class="panel" id="settingPanel">
+<button id="homeBtn" onclick="location.href='Home.html'">🏠 Home</button>
 <button id="restart" onclick="restartGame()">🔄 Restart</button>
 <button onclick="kholoLB()">🏆 Leaderboard</button>
 <button id="themeBtn" onclick="toggleSub('themeSub')">🎨 Theme: 🌾 Khet ▾</button>
