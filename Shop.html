@@ -6,13 +6,12 @@
 <title>Sehyol Shop</title>
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
-body{margin:0;background:linear-gradient(#4a3200,#1a1200);color:white;min-height:100dvh;padding:12px}
+body{margin:0;background:linear-gradient(#4a3200,#1a1200);color:white;min-height:100dvh;padding:12px;padding-bottom:95px}
 .top{display:flex;align-items:center;gap:10px}
 .top h2{margin:0}
 .coin{margin-left:auto;background:#ffeb3b;color:black;font-weight:bold;padding:9px 13px;border-radius:20px}
-.homeBtn{background:#2e7d32;color:white;border:none;font-size:16px;font-weight:bold;padding:11px 14px;border-radius:22px}
 .card{background:rgba(255,255,255,.14);margin:12px 0;padding:16px;border-radius:20px;display:flex;align-items:center;gap:14px}
-.preview{display:flex}
+.preview{display:flex;margin-bottom:6px}
 .preview i{width:26px;height:26px;border-radius:50%;margin-left:-8px;border:2px solid rgba(0,0,0,.3)}
 .preview i:first-child{margin-left:0}
 .card h3{margin:0;font-size:20px}
@@ -20,16 +19,27 @@ body{margin:0;background:linear-gradient(#4a3200,#1a1200);color:white;min-height
 .buy{margin-left:auto;border:none;font-size:16px;font-weight:bold;padding:14px 16px;border-radius:14px;background:#ffd700;color:#4a3200;flex:none}
 .buy:disabled{background:#76ff03;color:black}
 .buy.locked{background:rgba(255,255,255,.3);color:white}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#0b2e13;display:flex;z-index:9}
+.nav button{flex:1;background:none;border:none;color:white;font-size:13px;padding:8px 0 10px}
+.nav button span{display:block;font-size:24px}
+.nav button.on{color:#ffeb3b;font-weight:bold}
 </style>
 </head>
 <body>
 <div class="top">
-<button class="homeBtn" onclick="location.href='Home.html'">🏠 Home</button>
 <h2>🛒 Shop</h2>
 <div class="coin">🪙 <span id="coins">0</span></div>
 </div>
 <p style="opacity:.9">Coins de kar Snake ki skin lo, phir <b>Lagao</b> dabao. Snake waisi hi dikhegi 🐍</p>
 <div id="list"></div>
+
+<div class="nav">
+<button onclick="location.href='Home.html'"><span>🏠</span>Home</button>
+<button onclick="location.href='Home.html#games'"><span>🎮</span>Games</button>
+<button class="on"><span>🛒</span>Shop</button>
+<button onclick="location.href='Home.html#record'"><span>🏆</span>Record</button>
+<button onclick="location.href='Home.html#profile'"><span>👤</span>Profile</button>
+</div>
 
 <script>
 let skins=[
