@@ -1,205 +1,141 @@
 <!DOCTYPE html>
-<html lang="ur"><head>
+<html lang="ur">
+<head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Sehyol Games</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b5e20">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:sans-serif;margin:0;min-height:100dvh;color:#fff;text-align:center;overflow:hidden;
-background:linear-gradient(160deg,#0d1b6e,#3b0a8f 45%,#7b1fa2 75%,#c2185b);background-size:200% 200%;animation:bg 10s ease infinite}
-@keyframes bg{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
-.sitara{position:absolute;z-index:1;pointer-events:none;animation:ur 7s linear infinite;opacity:0}
-@keyframes ur{0%{transform:translateY(105dvh) rotate(0deg);opacity:0}10%{opacity:.95}90%{opacity:.95}100%{transform:translateY(-10dvh) rotate(300deg);opacity:0}}
-.wrap{position:relative;z-index:2;padding:30px 16px 110px;max-width:430px;margin:auto}
-.logo{font-size:58px;display:inline-block;animation:uchal 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
-@keyframes uchal{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
-h1{font-size:40px;margin:2px 0 8px;white-space:nowrap;
-background:linear-gradient(90deg,#fff,#ffe082,#ff80ab,#82b1ff,#fff);background-size:200% auto;
--webkit-background-clip:text;background-clip:text;color:transparent;animation:chamak 3s linear infinite;
-filter:drop-shadow(0 0 14px rgba(130,177,255,.75))}
-@keyframes chamak{to{background-position:200% center}}
-#salam{font-size:17px;font-weight:bold;color:#ffe082;text-shadow:0 2px 5px rgba(0,0,0,.6);margin-bottom:18px;min-height:22px}
-.card{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;text-align:left;
-margin:14px 0;padding:16px 14px;border-radius:24px;position:relative;overflow:hidden;
-border:2px solid rgba(255,255,255,.45);box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5);
-transition:transform .12s}
-.card:active{transform:scale(.96)}
-.card::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
-background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:shine 2.8s ease infinite}
-@keyframes shine{0%{left:-70%}55%,100%{left:130%}}
-.snake{background:linear-gradient(135deg,#66bb6a,#2e7d32 60%,#1b5e20)}
-.tic{background:linear-gradient(135deg,#ffb74d,#f4511e 60%,#bf360c)}
-.icon{font-size:40px;background:rgba(255,255,255,.22);width:66px;height:66px;flex:0 0 66px;
-display:flex;align-items:center;justify-content:center;border-radius:18px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.xo{font-size:26px;font-weight:900;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
-.beech{flex:1;min-width:0}
-.name{font-size:24px;font-weight:900;white-space:nowrap;text-shadow:0 2px 5px rgba(0,0,0,.45)}
-.detail{font-size:13px;opacity:.95;margin-top:3px;line-height:1.4}
-.play{font-size:14px;font-weight:900;background:#fff;color:#333;
-padding:9px 12px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap}
-.footer{margin-top:26px;font-size:15px;color:#d1c4e9;text-shadow:0 2px 5px rgba(0,0,0,.6)}
-.neechay{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;max-width:406px;margin:auto;
-display:flex;background:rgba(20,10,50,.72);backdrop-filter:blur(10px);
-border:2px solid rgba(255,255,255,.35);border-radius:26px;padding:8px;
-box-shadow:0 12px 28px rgba(0,0,0,.5)}
-.neechay button{flex:1;background:none;border:none;color:#d1c4e9;font-family:sans-serif;
-font-size:14px;font-weight:bold;padding:7px 0;border-radius:19px;cursor:pointer}
-.neechay button span{display:block;font-size:25px;margin-bottom:2px}
-.neechay button.active{background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;box-shadow:0 4px 14px rgba(194,24,91,.6)}
-.neechay button:active{transform:scale(.94)}
-#parda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20}
-.dabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;
-width:310px;max-width:92vw;max-height:92dvh;overflow:auto;border-radius:24px;padding:22px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.5)}
-.dabba .bari{font-size:64px;background:linear-gradient(135deg,#e1bee7,#f8bbd0);
-width:104px;height:104px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
-border:4px solid #ba68c8}
-.dabba h2{margin:10px 0 2px}
-.dabba p{margin:4px 0 10px;color:#555;font-size:14px}
-.avatars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
-.avatars button{font-size:28px;width:52px;height:52px;border-radius:16px;border:3px solid #eee;background:#fafafa;cursor:pointer}
-.avatars button.chuna{border-color:#c2185b;background:#fce4ec;transform:scale(1.08)}
-.dabba input{width:100%;font-size:17px;padding:11px;border:2px solid #ce93d8;border-radius:12px;text-align:center}
-.dabba .big{width:100%;padding:13px;font-size:17px;font-weight:bold;border:none;border-radius:14px;
-background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;margin-top:12px;cursor:pointer}
-.dabba .delete{width:100%;padding:12px;font-size:16px;font-weight:bold;border:2px solid #ffcdd2;border-radius:14px;
-background:#fff;color:#d32f2f;margin-top:10px;cursor:pointer}
-.dabba .wapis{width:100%;padding:12px;font-size:16px;font-weight:bold;border:2px solid #e0e0e0;border-radius:14px;
-background:#f5f5f5;color:#333;margin-top:10px;cursor:pointer}
-#ghalti{color:#d32f2f;font-size:14px;font-weight:bold;min-height:18px;margin-top:8px}
-</style></head>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height:100dvh;padding-bottom:78px}
+.top{display:flex;align-items:center;gap:10px;padding:14px}
+.avatar{font-size:42px;background:white;border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
+.top h2{margin:0;font-size:20px}.top p{margin:2px 0;opacity:.9}
+.coin{margin-left:auto;background:#ffeb3b;color:black;font-weight:bold;padding:9px 13px;border-radius:20px}
+.card{background:rgba(255,255,255,.14);margin:12px;padding:16px;border-radius:20px}
+.game{display:flex;align-items:center;gap:14px}
+.game .icon{font-size:52px}
+.game h3{margin:0;font-size:23px}.game p{margin:4px 0;opacity:.9}
+.play{margin-left:auto;background:#76ff03;border:none;font-size:17px;font-weight:bold;padding:13px 18px;border-radius:14px}
+.play:active,.big:active{transform:scale(.96)}
+.big{width:100%;background:#ffeb3b;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px}
+input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-radius:12px}
+.avatars{font-size:34px;text-align:center;letter-spacing:8px}
+.avatars span{cursor:pointer}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex;z-index:5}
+.nav button{flex:1;background:none;border:none;color:white;font-size:14px;padding:10px 2px}
+.nav button b{display:block;font-size:24px}
+.page{display:none}.page.on{display:block}
+#splash{position:fixed;inset:0;background:#1b5e20;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;text-align:center}
+#lock{position:fixed;inset:0;background:#123d17;z-index:15;display:none;padding:24px;text-align:center}
+.row{display:flex;justify-content:space-between;font-size:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+</style>
+</head>
 <body>
-<div class="wrap">
-<div class="logo">🎮</div>
-<h1>Sehyol Games</h1>
-<div id="salam"></div>
 
-<a class="card snake" href="Sehyolgame.html" onclick="return profileCheck(event)">
-<div class="icon">🐍</div>
-<div class="beech">
-<div class="name">Snake Game</div>
-<div class="detail">🌾 Khet, 🌙 Neon, Level 1-5<br>🏆 Leaderboard bhi hai!</div>
-</div>
-<div class="play">▶ Khelo</div>
-</a>
+<div id="splash"><div style="font-size:80px">🎮</div><b>Sehyol Games</b><p id="salam"></p></div>
 
-<a class="card tic" href="Tic.html" onclick="return profileCheck(event)">
-<div class="icon xo">❌⭕</div>
-<div class="beech">
-<div class="name">Tic Cross</div>
-<div class="detail">🤖 Computer se muqabla<br>⭐ Level jeeto, aagay barho!</div>
-</div>
-<div class="play">▶ Khelo</div>
-</a>
-
-<div class="footer">❤️ Sehyol Games ❤️</div>
+<div id="lock">
+<div style="font-size:70px" id="lockAvatar">😎</div>
+<h2 id="lockName"></h2>
+<p>Password likho 🔒</p>
+<input id="lockPass" type="password" placeholder="Password">
+<button class="big" onclick="unlock()">Kholna Hai ▶️</button>
 </div>
 
-<div class="neechay">
-<button class="active" onclick="location.href='Home.html'"><span>🏠</span>Home</button>
-<button onclick="kholoProfile()"><span id="profileIcon">👤</span>Profile</button>
-<button onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🎮</span>Games</button>
+<div class="top">
+<div class="avatar" id="avatar">😎</div>
+<div><h2 id="hello">Assalam o Alaikum!</h2><p id="level">Level 1</p></div>
+<div class="coin">⭐ <span id="coins">0</span></div>
 </div>
 
-<div id="parda"><div class="dabba">
-<div class="bari" id="bariPhoto">😎</div>
-<h2 id="profileTitle">Profile Banao</h2>
-<p>Pehle apni photo chuno, phir naam likho 👇</p>
-<div class="avatars" id="avatars"></div>
-<input id="naamInput" maxlength="20" placeholder="Apna naam likho">
-<div id="ghalti"></div>
-<button class="big" id="saveBtn" onclick="saveProfile()">Profile Banao ✅</button>
-<button class="delete" id="deleteBtn" onclick="deleteProfile()">🗑️ Profile Delete Karo</button>
-<button class="wapis" onclick="bandProfile()">⬅️ Wapis</button>
-</div></div>
+<section id="home" class="page on">
+<div class="card">
+<h3 style="margin-top:0">🎁 Roz Ka Inaam</h3>
+<p>Roz app kholo, 50 coins lo!</p>
+<button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo ⭐</button>
+</div>
+<div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Record: <b id="snakeRecord">0</b> 🏆</p></div><button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
+<div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Dost ke saath khelo</p></div><button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
+<div class="card game"><div class="icon">🔜</div><div><h3>Nayi Game</h3><p>Jald aa rahi hai</p></div></div>
+</section>
+
+<section id="games" class="page">
+<div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Chawal ki baali khao 🌾</p></div><button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
+<div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Teen nishan ek line me</p></div><button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
+</section>
+
+<section id="board" class="page">
+<div class="card">
+<h3 style="margin-top:0">🏆 Mera Record</h3>
+<div class="row"><span>🐍 Snake Record</span><b id="snakeRecord2">0</b></div>
+<div class="row"><span>⭐ Coins</span><b id="coins2">0</b></div>
+<div class="row"><span>🎚️ Level</span><b id="level2">1</b></div>
+<p>Doston wala Leaderboard Snake game ke andar hai.</p>
+<button class="big" onclick="location.href='Sehyolgame.html'">Leaderboard Dekho 🏆</button>
+</div>
+</section>
+
+<section id="profile" class="page">
+<div class="card" style="text-align:center">
+<div class="avatar" id="avatar2" style="margin:auto;width:90px;height:90px;font-size:58px">😎</div>
+<h2 id="profileName">Ahmad</h2>
+<div class="avatars">
+<span onclick="pick('😎')">😎</span><span onclick="pick('🦁')">🦁</span><span onclick="pick('🐯')">🐯</span><span onclick="pick('🚜')">🚜</span><span onclick="pick('🌾')">🌾</span>
+</div>
+<input id="name" placeholder="Apna naam">
+<input id="pass" type="password" placeholder="Naya password (khali choro to purana rahega)">
+<button class="big" onclick="saveProfile()">Profile Save Karo 💾</button>
+</div>
+</section>
+
+<nav class="nav">
+<button onclick="show('home')"><b>🏠</b>Home</button>
+<button onclick="show('games')"><b>🎮</b>Games</button>
+<button onclick="show('board')"><b>🏆</b>Record</button>
+<button onclick="show('profile')"><b>👤</b>Profile</button>
+</nav>
 
 <script>
-let cheezein=['⭐','✨','🎈','🫧','💫','🌟'];
-for(let i=0;i<26;i++){
-let s=document.createElement('div');
-s.className='sitara';
-s.innerText=cheezein[i%cheezein.length];
-s.style.left=Math.random()*94+'vw';
-s.style.fontSize=(14+Math.random()*22)+'px';
-s.style.animationDuration=(5+Math.random()*6)+'s';
-s.style.animationDelay=(-Math.random()*8)+'s';
-document.body.appendChild(s);
+let p=JSON.parse(localStorage.getItem('sehyolProfile')||'{"name":"Ahmad","avatar":"😎","pass":"","coins":0,"reward":""}');
+let record=localStorage.getItem('sehyolRecord')||localStorage.getItem('snakeRecord')||0;
+function save(){localStorage.setItem('sehyolProfile',JSON.stringify(p))}
+function draw(){
+ let lv=Math.floor(p.coins/200)+1;
+ avatar.innerText=avatar2.innerText=p.avatar;
+ hello.innerText='Assalam o Alaikum, '+p.name+'!';
+ profileName.innerText=p.name; name.value=p.name;
+ coins.innerText=coins2.innerText=p.coins;
+ level.innerText='Level '+lv; level2.innerText=lv;
+ snakeRecord.innerText=snakeRecord2.innerText=record;
+ salam.innerText='Assalam o Alaikum, '+p.name+'!';
+ let today=new Date().toDateString();
+ rewardBtn.innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo ⭐';
+ rewardBtn.disabled=p.reward==today;
 }
-let photos=['😎','🦁','🐯','🐼','🦊','🐸','🤖','👑','🔥','⚽'];
-let chuniPhoto=localStorage.getItem('playerAvatar')||'😎';
-function avatarDikhao(){
-avatars.innerHTML='';
-photos.forEach(function(p){
-let b=document.createElement('button');
-b.innerText=p;
-if(p==chuniPhoto)b.className='chuna';
-b.onclick=function(){chuniPhoto=p;bariPhoto.innerText=p;avatarDikhao();};
-avatars.appendChild(b);
-});
-}
-function salamUpdate(){
-let n=localStorage.getItem('playerName');
-let a=localStorage.getItem('playerAvatar')||'👤';
-profileIcon.innerText=n?a:'👤';
-salam.innerText=n?('Assalam o Alaikum, '+a+' '+n+'! 👋'):'';
-}
-function kholoProfile(){
-let n=localStorage.getItem('playerName')||'';
-chuniPhoto=localStorage.getItem('playerAvatar')||'😎';
-naamInput.value=n;
-bariPhoto.innerText=chuniPhoto;
-profileTitle.innerText=n?'Meri Profile':'Profile Banao';
-saveBtn.innerText=n?'Save Karo ✅':'Profile Banao ✅';
-deleteBtn.style.display=n?'block':'none';
-ghalti.innerText='';
-avatarDikhao();
-parda.style.display='block';
-}
-function bandProfile(){parda.style.display='none';}
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+function pick(a){p.avatar=a;save();draw()}
 function saveProfile(){
-let n=naamInput.value.trim();
-if(!n){ghalti.innerText='⚠️ Pehle naam likho!';return;}
-localStorage.setItem('playerName',n);
-localStorage.setItem('playerAvatar',chuniPhoto);
-if(window.profileCloudSave)profileCloudSave(n,chuniPhoto);
-parda.style.display='none';
-salamUpdate();
+ if(name.value.trim())p.name=name.value.trim();
+ if(pass.value)p.pass=pass.value;
+ pass.value='';save();draw();alert('Profile save ho gayi ✅');
 }
-function deleteProfile(){
-if(!confirm('Pakka profile delete karna hai? 🗑️'))return;
-localStorage.removeItem('playerName');
-localStorage.removeItem('playerAvatar');
-if(window.profileCloudDelete)profileCloudDelete();
-chuniPhoto='😎';
-naamInput.value='';
-salamUpdate();
-parda.style.display='none';
+function reward(){
+ let today=new Date().toDateString();
+ if(p.reward==today)return;
+ p.reward=today;p.coins+=50;save();draw();alert('🎉 50 coins mil gaye!');
 }
-function profileCheck(e){
-if(!localStorage.getItem('playerName')){
-e.preventDefault();
-kholoProfile();
-ghalti.innerText='⚠️ Pehle profile banao, phir game khelo!';
-return false;
+function unlock(){
+ if(lockPass.value==p.pass){lock.style.display='none';sessionStorage.setItem('sehyolOpen','1')}
+ else alert('Password galat hai ❌');
 }
-return true;
+draw();
+setTimeout(()=>splash.style.display='none',1300);
+if(p.pass&&!sessionStorage.getItem('sehyolOpen')){
+ lockAvatar.innerText=p.avatar;lockName.innerText=p.name;lock.style.display='block';
 }
-parda.onclick=function(e){if(e.target==parda)parda.style.display='none';};
-salamUpdate();
-if(!localStorage.getItem('playerName'))kholoProfile();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,doc,setDoc,deleteDoc,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
-let deviceId=localStorage.getItem('deviceId');
-if(!deviceId){deviceId='d'+Date.now()+Math.random().toString(36).slice(2,9);localStorage.setItem('deviceId',deviceId);}
-window.profileCloudSave=async(name,avatar)=>{
-try{await setDoc(doc(db,'profiles',deviceId),{name:name,avatar:avatar,updatedAt:serverTimestamp()},{merge:true});}catch(e){}
-};
-window.profileCloudDelete=async()=>{
-try{await deleteDoc(doc(db,'profiles',deviceId));}catch(e){}
-};
-let n=localStorage.getItem('playerName');
-if(n)profileCloudSave(n,localStorage.getItem('playerAvatar')||'😎');
-</script>
-</body></html>
+</body>
+</html>
