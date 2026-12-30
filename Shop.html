@@ -10,10 +10,12 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 .top{display:flex;align-items:center;gap:10px}
 .top h2{margin:0}
 .coin{margin-left:auto;background:#ffeb3b;color:black;font-weight:bold;padding:9px 13px;border-radius:20px}
+h2.sec{margin:22px 4px 4px}
 .card{background:rgba(255,255,255,.14);margin:12px 0;padding:16px;border-radius:20px;display:flex;align-items:center;gap:14px}
 .preview{display:flex;margin-bottom:6px}
 .preview i{width:26px;height:26px;border-radius:50%;margin-left:-8px;border:2px solid rgba(0,0,0,.3)}
 .preview i:first-child{margin-left:0}
+.themePrev{width:74px;height:54px;border-radius:14px;border:2px solid rgba(255,255,255,.5);flex:none;display:flex;align-items:center;justify-content:center;font-size:28px}
 .card h3{margin:0;font-size:20px}
 .card p{margin:4px 0;opacity:.9}
 .buy{margin-left:auto;border:none;font-size:16px;font-weight:bold;padding:14px 16px;border-radius:14px;background:#ffd700;color:#4a3200;flex:none}
@@ -39,8 +41,13 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 <h2>🛒 Shop</h2>
 <div class="coin">🪙 <span id="coins">0</span></div>
 </div>
-<p style="opacity:.9">Coins de kar Snake ki skin lo, phir <b>Lagao</b> dabao. Snake waisi hi dikhegi 🐍</p>
+<p style="opacity:.9">Coins de kar Snake ki skin aur theme lo, phir <b>Lagao</b> dabao 🐍</p>
+
+<h2 class="sec">🐍 Snake Skins</h2>
 <div id="list"></div>
+
+<h2 class="sec">🎨 Themes</h2>
+<div id="themeList"></div>
 
 <div class="nav">
 <button onclick="location.href='Home.html'"><span>🏠</span>Home</button>
@@ -76,38 +83,69 @@ let skins=[
  {id:'ocean',name:'🌊 Ocean Snake',desc:'Samandar jaisi neeli',price:300,colors:['#e1f5fe','#29b6f6','#0277bd','#29b6f6']},
  {id:'candy',name:'🍭 Rainbow Snake',desc:'Har hissa alag rang ka',price:500,colors:['#ff5252','#ffeb3b','#76ff03','#00b0ff']}
 ];
+let themes=[
+ {id:'khet',name:'🌾 Hara Khet',desc:'Asli wala hara rang',price:0,emoji:'🌾',bg:'linear-gradient(#1b5e20,#0d3311)'},
+ {id:'raat',name:'🌙 Raat',desc:'Kala neela andhera',price:80,emoji:'⭐',bg:'linear-gradient(#1a237e,#050510)'},
+ {id:'samandar',name:'🌊 Samandar',desc:'Gehra neela pani',price:150,emoji:'🐠',bg:'linear-gradient(#0277bd,#012a4a)'},
+ {id:'registan',name:'🏜️ Registan',desc:'Ret wala sunahra rang',price:200,emoji:'🐪',bg:'linear-gradient(#e65100,#4e2600)'},
+ {id:'barf',name:'❄️ Barf',desc:'Thanda safed neela',price:300,emoji:'⛄',bg:'linear-gradient(#4fc3f7,#01579b)'},
+ {id:'aag',name:'🔥 Aag',desc:'Laal narangi aag',price:400,emoji:'🔥',bg:'linear-gradient(#b71c1c,#2b0000)'}
+];
 function accounts(){return JSON.parse(localStorage.getItem('sehyolAccounts')||'{}')}
 function me(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?a[u]:null}
 function save(fn){let a=accounts(),u=localStorage.getItem('sehyolUser');if(!u||!a[u])return;fn(a[u]);localStorage.setItem('sehyolAccounts',JSON.stringify(a))}
 function haiSkin(p,s){return s.price==0||(p.skins&&p.skins.includes(s.id))}
+function haiTheme(p,t){return t.price==0||(p.themes&&p.themes.includes(t.id))}
+
 function draw(){
  let p=me();
  if(!p){document.getElementById('list').innerHTML='<div class="card"><h3>Pehle Home se Login karo 👤</h3></div>';return}
  document.getElementById('coins').innerText=p.coins||0;
+
  let lagi=localStorage.getItem('sehyolSnake')||'hara';
  let lagiSkin=skins.find(s=>s.id==lagi);
  if(!lagiSkin||!haiSkin(p,lagiSkin)){lagi='hara';localStorage.setItem('sehyolSnake','hara')}
  document.getElementById('list').innerHTML=skins.map(s=>{
-  let hai=haiSkin(p,s);
-  let btn;
+  let hai=haiSkin(p,s),btn;
   if(lagi==s.id)btn='<button class="buy" disabled>Lagi Hui ✅</button>';
   else if(hai)btn='<button class="buy" onclick="lagao(\''+s.id+'\')">Lagao ▶️</button>';
   else if((p.coins||0)>=s.price)btn='<button class="buy" onclick="khareedo(\''+s.id+'\')">🔒 🪙 '+s.price+' Lo</button>';
   else btn='<button class="buy locked" onclick="kamCoins('+s.price+')">🔒 🪙 '+s.price+'</button>';
   return '<div class="card"><div><div class="preview">'+s.colors.map(c=>'<i style="background:'+c+'"></i>').join('')+'</div><h3>'+s.name+'</h3><p>'+s.desc+'</p></div>'+btn+'</div>';
  }).join('');
+
+ let lagiTheme=localStorage.getItem('sehyolTheme')||'khet';
+ let themeObj=themes.find(t=>t.id==lagiTheme);
+ if(!themeObj||!haiTheme(p,themeObj)){lagiTheme='khet';themeObj=themes[0];localStorage.setItem('sehyolTheme','khet')}
+ document.body.style.background=themeObj.bg;
+ document.getElementById('themeList').innerHTML=themes.map(t=>{
+  let hai=haiTheme(p,t),btn;
+  if(lagiTheme==t.id)btn='<button class="buy" disabled>Lagi Hui ✅</button>';
+  else if(hai)btn='<button class="buy" onclick="themeLagao(\''+t.id+'\')">Lagao ▶️</button>';
+  else if((p.coins||0)>=t.price)btn='<button class="buy" onclick="themeKhareedo(\''+t.id+'\')">🔒 🪙 '+t.price+' Lo</button>';
+  else btn='<button class="buy locked" onclick="kamCoins('+t.price+')">🔒 🪙 '+t.price+'</button>';
+  return '<div class="card"><div class="themePrev" style="background:'+t.bg+'">'+t.emoji+'</div><div><h3>'+t.name+'</h3><p>'+t.desc+'</p></div>'+btn+'</div>';
+ }).join('');
 }
-function kamCoins(price){popup('🪙','Coins kam hain!\nIs skin ke '+price+' coins chahiye,\ntumhare paas '+(me().coins||0)+' hain')}
+function kamCoins(price){popup('🪙','Coins kam hain!\nIs ke '+price+' coins chahiye,\ntumhare paas '+(me().coins||0)+' hain')}
 function khareedo(id){
  let s=skins.find(a=>a.id==id);
  poochho('🛒',s.name+'\n'+s.price+' coins me khareedo?',()=>{
   save(p=>{p.coins-=s.price;p.skins=p.skins||[];p.skins.push(id)});
-  localStorage.setItem('sehyolSnake',id);
-  draw();
+  localStorage.setItem('sehyolSnake',id);draw();
   popup('🎉','Skin mil gayi\naur lag bhi gayi!');
  });
 }
 function lagao(id){localStorage.setItem('sehyolSnake',id);draw();popup('🐍','Skin lag gayi!\nAb Snake khelo ▶️')}
+function themeKhareedo(id){
+ let t=themes.find(a=>a.id==id);
+ poochho('🎨',t.name+' Theme\n'+t.price+' coins me khareedo?',()=>{
+  save(p=>{p.coins-=t.price;p.themes=p.themes||[];p.themes.push(id)});
+  localStorage.setItem('sehyolTheme',id);draw();
+  popup('🎉','Theme mil gayi\naur lag bhi gayi!');
+ });
+}
+function themeLagao(id){localStorage.setItem('sehyolTheme',id);draw();popup('🎨','Theme lag gayi!')}
 draw();
 </script>
 </body>
