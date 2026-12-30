@@ -69,7 +69,7 @@ h2{font-size:19px;margin:24px 0 10px}
 <h2>🤫 Forgot Password Ke Liye</h2>
 <div class="box">
 <p>Khufia sawal: <b>Tumhara pasandeeda janwar konsa hai?</b><br>Password bhool jao to ye jawab likhna hoga.</p>
-<input id="secretAns" maxlength="30" placeholder="Khufia jawab likho, jaise Sher">
+<input id="secretAns" type="password" maxlength="30" placeholder="Khufia jawab likho">
 <button onclick="secretSave()">Khufia Jawab Save Karo 🤫</button>
 </div>
 <button id="logout" onclick="logout()">🚪 Logout</button>
@@ -108,18 +108,20 @@ function dikhao(){
  let acc=myAcc();
  if(!acc){
   $('avatar').innerText='👤';$('profileName').innerText='Login Nahi Hai';$('sub').innerText='Pehle Home se login karo';
-  $('coins').innerText=0;$('skins').innerText='0/6';$('themes').innerText='0/6';$('newName').value='';$('secretAns').value='';
+  $('coins').innerText=0;$('skins').innerText='0/6';$('themes').innerText='0/6';$('newName').value='';
+  $('secretAns').value='';$('secretAns').placeholder='Khufia jawab likho';
  }else{
   $('avatar').innerText=acc.avatar||'😎';
   $('profileName').innerText=acc.name||'Khiladi';
   $('newName').value=acc.name||'';
-  $('secretAns').value=acc.secret||'';
+  $('secretAns').value='';
+  $('secretAns').placeholder=acc.secret?'🤫 Jawab save hai, badalna hai to naya likho':'Khufia jawab likho';
   $('coins').innerText=acc.coins||0;
   $('skins').innerText=(1+(acc.skins?acc.skins.length:0))+'/6';
   $('themes').innerText=(1+(acc.themes?acc.themes.length:0))+'/6';
  }
  let best=0;
- ['free','wall','auto','level1','level2','level3','level4','level5'].forEach(m=>{
+ ['free','wall','auto'].forEach(m=>{
   best=Math.max(best,+localStorage.getItem('sehyolRecord_'+m)||0);
  });
  $('record').innerText=best;
@@ -168,6 +170,7 @@ function secretSave(){
  let a=accounts(),u=localStorage.getItem('sehyolUser');
  a[u].secret=jawab;
  localStorage.setItem('sehyolAccounts',JSON.stringify(a));
+ dikhao();
  popup('🤫','Khufia jawab\nsave ho gaya!\nYaad rakhna');
 }
 function logout(){
