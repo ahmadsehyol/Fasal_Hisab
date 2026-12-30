@@ -22,6 +22,7 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 .big{width:100%;background:#ffeb3b;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px;margin-top:8px}
 .red{background:#ff5252;color:white}
 input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-radius:12px}
+select{font-size:16px;font-weight:bold;padding:8px;border:none;border-radius:12px;background:#ffeb3b;color:black;margin-top:4px}
 .avatars{font-size:34px;text-align:center;letter-spacing:8px}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex}
 .nav button{flex:1;background:none;border:none;color:white;font-size:14px;padding:10px 2px}
@@ -74,7 +75,18 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo 🪙</button></div>
 <div class="card game"><div class="icon">🛒</div><div><h3>Shop</h3><p>Coins se Snake ki skins lo 🐍</p></div>
 <button class="shopBtn" onclick="location.href='Shop.html'">Kholo ▶️</button></div>
-<div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Record: <b id="snakeRecord">0</b> 🏆</p></div>
+<div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3>
+<select id="modeSelect" onchange="modeBadlo()">
+<option value="free">🌾 Free Mode</option>
+<option value="wall">🧱 Wall Mode</option>
+<option value="auto">🔄 Auto Level</option>
+<option value="level1">Level 1</option>
+<option value="level2">Level 2</option>
+<option value="level3">Level 3</option>
+<option value="level4">Level 4</option>
+<option value="level5">Level 5</option>
+</select>
+<p>Record: <b id="snakeRecord">0</b> 🏆</p></div>
 <button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
 <div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Dost ke saath khelo</p></div>
 <button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
@@ -90,7 +102,14 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 
 <section id="board" class="page">
 <div class="card"><h3 style="margin-top:0">🏆 Mera Record</h3>
-<div class="row"><span>🐍 Snake Record</span><b id="snakeRecord2">0</b></div>
+<div class="row"><span>🌾 Free Mode</span><b id="rec_free">0</b></div>
+<div class="row"><span>🧱 Wall Mode</span><b id="rec_wall">0</b></div>
+<div class="row"><span>🔄 Auto Level</span><b id="rec_auto">0</b></div>
+<div class="row"><span>Level 1</span><b id="rec_level1">0</b></div>
+<div class="row"><span>Level 2</span><b id="rec_level2">0</b></div>
+<div class="row"><span>Level 3</span><b id="rec_level3">0</b></div>
+<div class="row"><span>Level 4</span><b id="rec_level4">0</b></div>
+<div class="row"><span>Level 5</span><b id="rec_level5">0</b></div>
 <div class="row"><span>🪙 Coins</span><b id="coins2">0</b></div>
 <div class="row"><span>🎚️ Level</span><b id="level2">1</b></div>
 <button class="big" onclick="location.href='Sehyolgame.html'">Leaderboard Dekho 🏆</button></div>
@@ -165,18 +184,24 @@ function reward(){
  alert('🎉 50 coins mil gaye!');
 }
 function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
+function modeRecord(m){return +localStorage.getItem('sehyolRecord_'+m)||0}
+function modeBadlo(){
+ localStorage.setItem('sehyolHomeMode',$('modeSelect').value);
+ $('snakeRecord').innerText=modeRecord($('modeSelect').value);
+}
 function draw(){
  accounts=JSON.parse(localStorage.getItem('sehyolAccounts')||'{}');
  if(!user||!me()){$('auth').style.display='block';return}
  $('auth').style.display='none';
  let p=me(),coins=p.coins||0,lv=Math.floor(coins/200)+1;
- let record=localStorage.getItem('sehyolRecord')||localStorage.getItem('snakeRecord')||0;
  $('avatar').innerText=$('avatar2').innerText=p.avatar;
  $('hello').innerText='Assalam o Alaikum, '+p.name+'!';
  $('profileName').innerText=p.name;
  $('coins').innerText=$('coins2').innerText=coins;
  $('level').innerText='Level '+lv;$('level2').innerText=lv;
- $('snakeRecord').innerText=$('snakeRecord2').innerText=record;
+ $('modeSelect').value=localStorage.getItem('sehyolHomeMode')||'free';
+ modeBadlo();
+ ['free','wall','auto','level1','level2','level3','level4','level5'].forEach(m=>$('rec_'+m).innerText=modeRecord(m));
  let today=new Date().toDateString();
  $('rewardBtn').innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo 🪙';
  $('rewardBtn').disabled=p.reward==today;
