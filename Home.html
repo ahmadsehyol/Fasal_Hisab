@@ -22,7 +22,11 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 .big{width:100%;background:#ffeb3b;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px;margin-top:8px}
 .red{background:#ff5252;color:white}
 input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-radius:12px}
-select{font-size:16px;font-weight:bold;padding:8px;border:none;border-radius:12px;background:#ffeb3b;color:black;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.chip{border:none;border-radius:14px;padding:6px 10px;font-size:13px;font-weight:bold;background:rgba(255,255,255,.25);color:white}
+.chip.on{background:#ffeb3b;color:black}
+.lbDabba .chip{background:#e8f5e9;color:#2e7d32}
+.lbDabba .chip.on{background:#ffeb3b;color:black}
 .avatars{font-size:34px;text-align:center;letter-spacing:8px}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex}
 .nav button{flex:1;background:none;border:none;color:white;font-size:14px;padding:10px 2px}
@@ -34,9 +38,8 @@ select{font-size:16px;font-weight:bold;padding:8px;border:none;border-radius:12p
 .tabs button.on{background:#ffeb3b;color:black}
 .row{display:flex;justify-content:space-between;font-size:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.25)}
 #lbParda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30}
-.lbDabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;width:300px;max-height:88dvh;overflow:auto;border-radius:20px;padding:20px;text-align:center}
+.lbDabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;width:310px;max-height:88dvh;overflow:auto;border-radius:20px;padding:20px;text-align:center}
 .lbDabba h2{margin:0 0 10px}
-.lbDabba select{width:100%;padding:12px}
 #lbList{text-align:left;font-size:18px;padding-left:28px}
 #lbList li{margin:8px 0}
 .lbBand{width:100%;padding:13px;font-size:18px;font-weight:bold;background:#2e7d32;color:#fff;border:none;border-radius:14px;margin-top:8px}
@@ -83,16 +86,7 @@ select{font-size:16px;font-weight:bold;padding:8px;border:none;border-radius:12p
 <div class="card game"><div class="icon">🛒</div><div><h3>Shop</h3><p>Coins se Snake ki skins lo 🐍</p></div>
 <button class="shopBtn" onclick="location.href='Shop.html'">Kholo ▶️</button></div>
 <div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3>
-<select id="modeSelect" onchange="modeBadlo()">
-<option value="free">🌾 Free Mode</option>
-<option value="wall">🧱 Wall Mode</option>
-<option value="auto">🔄 Auto Level</option>
-<option value="level1">Level 1</option>
-<option value="level2">Level 2</option>
-<option value="level3">Level 3</option>
-<option value="level4">Level 4</option>
-<option value="level5">Level 5</option>
-</select>
+<div class="chips" id="modeChips"></div>
 <p>Record: <b id="snakeRecord">0</b> 🏆</p></div>
 <button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
 <div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Dost ke saath khelo</p></div>
@@ -138,16 +132,7 @@ select{font-size:16px;font-weight:bold;padding:8px;border:none;border-radius:12p
 
 <div id="lbParda"><div class="lbDabba">
 <h2>🏆 Leaderboard</h2>
-<select id="lbMode" onchange="lbModeBadlo()">
-<option value="free">🌾 Free Mode</option>
-<option value="wall">🧱 Wall Mode</option>
-<option value="auto">🔄 Auto Level</option>
-<option value="level1">Level 1</option>
-<option value="level2">Level 2</option>
-<option value="level3">Level 3</option>
-<option value="level4">Level 4</option>
-<option value="level5">Level 5</option>
-</select>
+<div class="chips" id="lbChips" style="justify-content:center"></div>
 <ol id="lbList"><li>Load ho raha hai...</li></ol>
 <button class="lbBand" onclick="bandLeaderboard()">Band Karo</button>
 </div></div>
@@ -165,6 +150,9 @@ const $=id=>document.getElementById(id);
 let accounts=JSON.parse(localStorage.getItem('sehyolAccounts')||'{}');
 let user=localStorage.getItem('sehyolUser')||'';
 let signupAvatar='😎';
+let modes=[['free','🌾 Free'],['wall','🧱 Wall'],['auto','🔄 Auto'],['level1','Level 1'],['level2','Level 2'],['level3','Level 3'],['level4','Level 4'],['level5','Level 5']];
+let homeMode=localStorage.getItem('sehyolHomeMode')||'free';
+let lbMode=homeMode;
 function saveAccounts(){localStorage.setItem('sehyolAccounts',JSON.stringify(accounts))}
 function setUser(u){user=u;if(u)localStorage.setItem('sehyolUser',u);else localStorage.removeItem('sehyolUser')}
 function me(){return accounts[user]}
@@ -208,19 +196,23 @@ function reward(){
 }
 function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
 function modeRecord(m){return +localStorage.getItem('sehyolRecord_'+m)||0}
-function modeBadlo(){
- localStorage.setItem('sehyolHomeMode',$('modeSelect').value);
- $('snakeRecord').innerText=modeRecord($('modeSelect').value);
+function chipsBanao(){
+ $('modeChips').innerHTML=modes.map(m=>'<button class="chip'+(m[0]==homeMode?' on':'')+'" onclick="modeBadlo(\''+m[0]+'\')">'+m[1]+'</button>').join('');
+ $('lbChips').innerHTML=modes.map(m=>'<button class="chip'+(m[0]==lbMode?' on':'')+'" onclick="lbModeBadlo(\''+m[0]+'\')">'+m[1]+'</button>').join('');
+}
+function modeBadlo(m){
+ homeMode=m;localStorage.setItem('sehyolHomeMode',m);
+ $('snakeRecord').innerText=modeRecord(m);chipsBanao();
 }
 function kholoLeaderboard(){
  $('lbParda').style.display='block';
- $('lbMode').value=localStorage.getItem('sehyolHomeMode')||'free';
- lbModeBadlo();
+ lbModeBadlo(homeMode);
 }
-function lbModeBadlo(){
+function lbModeBadlo(m){
+ lbMode=m;chipsBanao();
  $('lbList').innerHTML='<li>Load ho raha hai...</li>';
- if(window.lbLoadHome)window.lbLoadHome($('lbMode').value);
- else setTimeout(lbModeBadlo,800);
+ if(window.lbLoadHome)window.lbLoadHome(m);
+ else setTimeout(()=>lbModeBadlo(m),800);
 }
 function bandLeaderboard(){$('lbParda').style.display='none'}
 function draw(){
@@ -233,9 +225,8 @@ function draw(){
  $('profileName').innerText=p.name;
  $('coins').innerText=$('coins2').innerText=coins;
  $('level').innerText='Level '+lv;$('level2').innerText=lv;
- $('modeSelect').value=localStorage.getItem('sehyolHomeMode')||'free';
- modeBadlo();
- ['free','wall','auto','level1','level2','level3','level4','level5'].forEach(m=>$('rec_'+m).innerText=modeRecord(m));
+ modeBadlo(homeMode);
+ modes.forEach(m=>$('rec_'+m[0]).innerText=modeRecord(m[0]));
  let today=new Date().toDateString();
  $('rewardBtn').innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo 🪙';
  $('rewardBtn').disabled=p.reward==today;
@@ -255,8 +246,10 @@ window.lbLoadHome=async(m)=>{
  let list=document.getElementById('lbList');
  try{
   let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',m))));
-  let arr=[];s.forEach(d=>arr.push(d.data()));
-  arr.sort((a,b)=>b.score-a.score);arr=arr.slice(0,10);
+  let best={};
+  s.forEach(d=>{let a=d.data(),k=(a.name||'').trim().toLowerCase();
+   if(!best[k]||a.score>best[k].score)best[k]=a});
+  let arr=Object.values(best).sort((a,b)=>b.score-a.score).slice(0,10);
   list.innerHTML='';
   if(!arr.length)list.innerHTML='<li>Abhi koi score nahi</li>';
   arr.forEach(a=>{let li=document.createElement('li');li.textContent=(a.avatar||'👤')+' '+a.name+' - '+a.score;list.appendChild(li)});
