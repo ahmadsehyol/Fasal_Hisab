@@ -10,7 +10,7 @@ background:linear-gradient(160deg,#0d1b6e,#3b0a8f 45%,#7b1fa2 75%,#c2185b);backg
 @keyframes bg{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
 .sitara{position:absolute;z-index:1;pointer-events:none;animation:ur 7s linear infinite;opacity:0}
 @keyframes ur{0%{transform:translateY(105dvh) rotate(0deg);opacity:0}10%{opacity:.95}90%{opacity:.95}100%{transform:translateY(-10dvh) rotate(300deg);opacity:0}}
-.wrap{position:relative;z-index:2;padding:30px 16px 20px;max-width:430px;margin:auto}
+.wrap{position:relative;z-index:2;padding:30px 16px 110px;max-width:430px;margin:auto}
 .logo{font-size:58px;display:inline-block;animation:uchal 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 @keyframes uchal{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
 h1{font-size:40px;margin:2px 0 26px;white-space:nowrap;
@@ -37,6 +37,24 @@ display:flex;align-items:center;justify-content:center;border-radius:18px;box-sh
 .play{font-size:14px;font-weight:900;background:#fff;color:#333;
 padding:9px 12px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap}
 .footer{margin-top:26px;font-size:15px;color:#d1c4e9;text-shadow:0 2px 5px rgba(0,0,0,.6)}
+.neechay{position:fixed;left:12px;right:12px;bottom:12px;z-index:5;max-width:406px;margin:auto;
+display:flex;background:rgba(20,10,50,.72);backdrop-filter:blur(10px);
+border:2px solid rgba(255,255,255,.35);border-radius:26px;padding:8px;
+box-shadow:0 12px 28px rgba(0,0,0,.5)}
+.neechay button{flex:1;background:none;border:none;color:#d1c4e9;font-family:sans-serif;
+font-size:14px;font-weight:bold;padding:7px 0;border-radius:19px;cursor:pointer}
+.neechay button span{display:block;font-size:25px;margin-bottom:2px}
+.neechay button.active{background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;box-shadow:0 4px 14px rgba(194,24,91,.6)}
+.neechay button:active{transform:scale(.94)}
+#parda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+.dabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;
+width:290px;border-radius:22px;padding:22px;text-align:center}
+.dabba .bari{font-size:56px}
+.dabba h2{margin:6px 0 4px}
+.dabba p{margin:4px 0 12px;color:#555}
+.dabba input{width:100%;font-size:17px;padding:11px;border:2px solid #ce93d8;border-radius:12px;text-align:center}
+.dabba .big{width:100%;padding:12px;font-size:17px;font-weight:bold;border:none;border-radius:14px;
+background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;margin-top:12px}
 </style></head>
 <body>
 <div class="wrap">
@@ -63,6 +81,21 @@ padding:9px 12px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35);white-spa
 
 <div class="footer">❤️ Sehyol Games ❤️</div>
 </div>
+
+<div class="neechay">
+<button class="active" onclick="location.href='Home.html'"><span>🏠</span>Home</button>
+<button onclick="kholoProfile()"><span>👤</span>Profile</button>
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🎮</span>Games</button>
+</div>
+
+<div id="parda"><div class="dabba">
+<div class="bari">👤</div>
+<h2 id="profileNaam">Profile</h2>
+<p>Ye naam leaderboard par ayega 🏆</p>
+<input id="naamInput" maxlength="20" placeholder="Apna naam likho">
+<button class="big" onclick="saveProfile()">Save Karo ✅</button>
+</div></div>
+
 <script>
 let cheezein=['⭐','✨','🎈','🫧','💫','🌟'];
 for(let i=0;i<26;i++){
@@ -75,5 +108,17 @@ s.style.animationDuration=(5+Math.random()*6)+'s';
 s.style.animationDelay=(-Math.random()*8)+'s';
 document.body.appendChild(s);
 }
+function kholoProfile(){
+let n=localStorage.getItem('playerName')||'';
+naamInput.value=n;
+profileNaam.innerText=n||'Profile';
+parda.style.display='block';
+}
+function saveProfile(){
+let n=naamInput.value.trim();
+if(n)localStorage.setItem('playerName',n);
+parda.style.display='none';
+}
+parda.onclick=function(e){if(e.target==parda)parda.style.display='none'};
 </script>
 </body></html>
