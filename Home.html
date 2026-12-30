@@ -22,7 +22,6 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 .red{background:#ff5252;color:white}
 input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-radius:12px}
 .avatars{font-size:34px;text-align:center;letter-spacing:8px}
-.avatars span{cursor:pointer}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex}
 .nav button{flex:1;background:none;border:none;color:white;font-size:14px;padding:10px 2px}
 .nav button b{display:block;font-size:24px}
@@ -43,7 +42,6 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <button id="tabLogin" class="on" onclick="authTab('login')">Login</button>
 <button id="tabSignup" onclick="authTab('signup')">Sign Up</button>
 </div>
-
 <div id="loginBox">
 <div style="font-size:54px">👤</div>
 <input id="loginName" placeholder="Apna naam">
@@ -51,9 +49,8 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <button class="big" onclick="login()">Login Karo ▶️</button>
 <p>Profile nahi hai? Upar <b>Sign Up</b> dabao</p>
 </div>
-
 <div id="signupBox" style="display:none">
-<p style="margin-bottom:4px">Apni photo chuno:</p>
+<p>Apni photo chuno:</p>
 <div class="avatars">
 <span onclick="pickSignup('😎')">😎</span><span onclick="pickSignup('🦁')">🦁</span><span onclick="pickSignup('🐯')">🐯</span><span onclick="pickSignup('🚜')">🚜</span><span onclick="pickSignup('🌾')">🌾</span>
 </div>
@@ -124,6 +121,7 @@ let user=localStorage.getItem('sehyolUser')||'';
 let signupAvatar='😎';
 let record=localStorage.getItem('sehyolRecord')||localStorage.getItem('snakeRecord')||0;
 function saveAccounts(){localStorage.setItem('sehyolAccounts',JSON.stringify(accounts))}
+function setUser(u){user=u;if(u)localStorage.setItem('sehyolUser',u);else localStorage.removeItem('sehyolUser')}
 function me(){return accounts[user]}
 function authTab(t){
  $('loginBox').style.display=t=='login'?'block':'none';
@@ -133,38 +131,27 @@ function authTab(t){
 }
 function pickSignup(a){signupAvatar=a;$('signupAvatar').innerText=a}
 function signup(){
- let name=$('signupName').value.trim();
- let pass=$('signupPass').value;
- let pass2=$('signupPass2').value;
+ let name=$('signupName').value.trim(),pass=$('signupPass').value;
  if(!name)return alert('Naam likho ✍️');
  if(pass.length<4)return alert('Password kam se kam 4 harf ka rakho 🔒');
- if(pass!=pass2)return alert('Dono password ek jaisay nahi hain ❌');
+ if(pass!=$('signupPass2').value)return alert('Dono password ek jaisay nahi hain ❌');
  let key=name.toLowerCase();
  if(accounts[key])return alert('Is naam ki profile pehle se hai, Login karo 👤');
  accounts[key]={name:name,pass:pass,avatar:signupAvatar,coins:0,reward:''};
- saveAccounts();
- user=key;localStorage.setItem('sehyolUser',user);
- alert('🎉 Sign Up ho gaya, '+name+'!');
- draw();
+ saveAccounts();setUser(key);
+ alert('🎉 Sign Up ho gaya, '+name+'!');draw();
 }
 function login(){
  let key=$('loginName').value.trim().toLowerCase();
- let pass=$('loginPass').value;
  if(!accounts[key])return alert('Is naam ki profile nahi hai, pehle Sign Up karo 👤');
- if(accounts[key].pass!=pass)return alert('Password galat hai ❌');
- user=key;localStorage.setItem('sehyolUser',user);
- $('loginPass').value='';
- draw();
+ if(accounts[key].pass!=$('loginPass').value)return alert('Password galat hai ❌');
+ setUser(key);$('loginPass').value='';draw();
 }
-function logout(){
- user='';localStorage.removeItem('sehyolUser');
- draw();show('home');
-}
+function logout(){setUser('');draw();show('home')}
 function changePass(){
  if($('oldPass').value!=me().pass)return alert('Purana password galat hai ❌');
  if($('newPass').value.length<4)return alert('Naya password kam se kam 4 harf ka rakho 🔒');
- me().pass=$('newPass').value;
- $('oldPass').value=$('newPass').value='';
+ me().pass=$('newPass').value;$('oldPass').value=$('newPass').value='';
  saveAccounts();alert('Password badal gaya ✅');
 }
 function pick(a){me().avatar=a;saveAccounts();draw()}
@@ -190,7 +177,10 @@ function draw(){
  $('rewardBtn').disabled=p.reward==today;
 }
 draw();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
+}
+if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
 </script>
 </body>
 </html>
