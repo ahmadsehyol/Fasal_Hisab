@@ -54,6 +54,7 @@ body.theme-ice #power{background:#29b6f6;color:#fff}
 .dabba h2{margin:0 0 12px}
 .dabba div{font-size:19px;margin:6px 0}
 .big{width:100%;height:auto;padding:12px;font-size:18px;font-weight:bold;background:#2e7d32;color:#fff;margin-top:10px}
+#reviveBtn{background:#e53935;display:none}
 input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-radius:12px;text-align:center;margin-top:8px}
 #lbMsg{font-size:14px;color:#2e7d32;min-height:18px}
 #lbList{text-align:left;font-size:17px}
@@ -78,10 +79,10 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <div class="sub" id="snakeSub">
 <button onclick="setSnake('hara','🌿 Hara')">🌿 Hara</button>
 <button onclick="setSnake('neon','🌙 Neon')">🌙 Neon</button>
-<button onclick="setSnake('candy','🍭 Rainbow')">🍭 Rainbow</button>
-<button onclick="setSnake('golden','🥇 Golden')">🥇 Golden</button>
-<button onclick="setSnake('ocean','🌊 Ocean')">🌊 Ocean</button>
 <button onclick="setSnake('ice','❄️ Ice')">❄️ Ice</button>
+<button onclick="setSnake('golden','🥇 Golden')">🥇 Golden 🪙200</button>
+<button onclick="setSnake('ocean','🌊 Ocean')">🌊 Ocean 🪙300</button>
+<button onclick="setSnake('candy','🍭 Rainbow')">🍭 Rainbow 🪙500</button>
 </div>
 <button id="modeBtn" onclick="toggleSub('modeSub')">🎮 Game Mode: Free Mode ▾</button>
 <div class="sub" id="modeSub">
@@ -96,7 +97,7 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <div class="sub" id="speedSub"><button onclick="setSpeed(300,'🐢 Slow')">🐢 Slow</button><button onclick="setSpeed(200,'🚶 Normal')">🚶 Normal</button><button onclick="setSpeed(110,'🚀 Fast')">🚀 Fast</button></div>
 </div>
 <h1>🐍 Sehyol Snake Game</h1>
-<h3>🎮 Level: <span id="level">Free</span> ⭐ <span id="score">0</span> 🏆 <span id="record">0</span></h3>
+<h3>🎮 <span id="level">Free</span> ⭐ <span id="score">0</span> 🏆 <span id="record">0</span> 🪙 <span id="coins">0</span></h3>
 <canvas id="game" width="320" height="320"></canvas>
 <div id="pad">
 <button class="khali"></button><button onclick="moveSnake(0,-1)">⬆️</button><button class="khali"></button>
@@ -108,8 +109,10 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <div>🎮 Level: <b id="dabbaLevel">Free</b></div>
 <div>⭐ Score: <b id="dabbaScore">0</b></div>
 <div>🏆 High Score: <b id="dabbaRecord">0</b></div>
+<div>🪙 Coins: <b id="dabbaCoins">0</b></div>
 <input id="lbName" maxlength="20" placeholder="Apna naam likho" oninput="naamSave()">
 <div id="lbMsg"></div>
+<button class="big" id="reviveBtn" onclick="revive()">❤️ 100 Coins De Kar Zinda Ho Jao</button>
 <button class="big" onclick="bandDabba()">OK</button>
 </div></div>
 <div id="lbParda"><div class="dabba">
@@ -120,11 +123,32 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 </div></div>
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
-let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false,sent=false,pop=null;
+let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false,sent=false,pop=null,revived=false,deadPending=false;
 let levelChoice='none',level=0,record=0,theme=localStorage.getItem('sehyolTheme')||'khet',snakeStyle=localStorage.getItem('sehyolSnake')||'hara';
+let skinPrice={golden:200,ocean:300,candy:500};
+function accounts(){return JSON.parse(localStorage.getItem('sehyolAccounts')||'{}')}
+function myAcc(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?a[u]:null}
+function saveAcc(fn){let a=accounts(),u=localStorage.getItem('sehyolUser');if(!u||!a[u])return false;fn(a[u]);localStorage.setItem('sehyolAccounts',JSON.stringify(a));coinsDikhao();return true}
+function myCoins(){let a=myAcc();return a?a.coins||0:0}
+function coinsDikhao(){document.getElementById('coins').innerText=myCoins();dabbaCoins.innerText=myCoins()}
+let acc0=myAcc();
+if(acc0){localStorage.setItem('playerName',acc0.name);localStorage.setItem('playerAvatar',acc0.avatar||'👤')}
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
+coinsDikhao();
 function setTheme(t,n){theme=t;localStorage.setItem('sehyolTheme',t);document.body.className='theme-'+t;themeBtn.innerText='🎨 Theme: '+n+' ▾';themeSub.style.display='none';if(snake)drawBoard()}
-function setSnake(s,n){snakeStyle=s;localStorage.setItem('sehyolSnake',s);snakeBtn.innerText='🐍 Snake: '+n+' ▾';snakeSub.style.display='none';if(snake)drawBoard()}
+function setSnake(s,n,load){
+let price=skinPrice[s]||0,a=myAcc(),owned=!price||(a&&a.skins&&a.skins.includes(s));
+if(!owned){
+ if(load){s='hara';n='🌿 Hara'}
+ else{
+  if(!a){alert('Pehle Home se Login karo 👤');return}
+  if(myCoins()<price){alert('Coins kam hain 🪙\nIs skin ke '+price+' coins chahiye, tumhare paas '+myCoins()+' hain');return}
+  if(!confirm(n+' skin '+price+' coins me khareedo? 🪙'))return;
+  saveAcc(p=>{p.coins-=price;p.skins=p.skins||[];p.skins.push(s)});
+  alert('🎉 Skin mil gayi!');
+ }
+}
+snakeStyle=s;localStorage.setItem('sehyolSnake',s);snakeBtn.innerText='🐍 Snake: '+n+' ▾';snakeSub.style.display='none';if(snake)drawBoard()}
 function modeKey(){return levelChoice=='auto'?'auto':level==0?(charo?'wall':'free'):'level'+level}
 function modeNaam(){return levelChoice=='auto'?'Auto Level':level==0?(charo?'Wall Mode':'Free Mode'):'Level '+level}
 function recordKey(){return 'sehyolRecord_'+modeKey()}
@@ -148,10 +172,28 @@ else if(m=='auto'){levelChoice='auto';level=1;charo=false;modeBtn.innerText='�
 else{levelChoice=m;level=m;charo=false;modeBtn.innerText='🎮 Game Mode: Level '+m+' ▾'}
 modeSub.style.display='none';
 clearInterval(timer);clearInterval(countTimer);timer=null;count=0;bgStop();playing=paused=wait=false;power.innerText='▶️';reset()}
-function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&!sent&&window.lbSave){sent=true;lbSave(score,modeKey())}}}
+function naamSave(){let n=lbName.value.trim();if(n){localStorage.setItem('playerName',n);lbName2.value=n;if(score>0&&!sent&&!deadPending&&window.lbSave){sent=true;lbSave(score,modeKey())}}}
 function naamSave2(){let n=lbName2.value.trim();if(n){localStorage.setItem('playerName',n);lbName.value=n}}
-function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=levelChoice=='auto'?'Auto - Level '+level:level==0?(charo?'Wall':'Free'):level;dabbaScore.innerText=score;dabbaRecord.innerText=record;parda.style.display='block'}
-function bandDabba(){parda.style.display='none'}
+function dikhaDabba(t){dabbaTitle.innerText=t;dabbaLevel.innerText=levelChoice=='auto'?'Auto - Level '+level:level==0?(charo?'Wall':'Free'):level;dabbaScore.innerText=score;dabbaRecord.innerText=Math.max(record,score);coinsDikhao();
+reviveBtn.style.display=(!revived&&score>0&&myCoins()>=100)?'block':'none';
+lbMsg.innerText=reviveBtn.style.display=='block'?'❤️ Chaho to 100 coins de kar yahi se aage khelo':(localStorage.getItem('playerName')?'':'Naam likho, score khud chala jayega');
+parda.style.display='block'}
+function bandDabba(){
+if(deadPending){deadPending=false;
+ if(score>record){record=score;localStorage.setItem(recordKey(),score);document.getElementById('record').innerText=record}
+ if(score>0&&localStorage.getItem('playerName')&&!sent&&window.lbSave){sent=true;lbSave(score,modeKey())}
+}
+parda.style.display='none'}
+function revive(){
+if(myCoins()<100)return alert('Coins kam hain 🪙');
+saveAcc(p=>p.coins-=100);
+revived=true;deadPending=false;parda.style.display='none';
+snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];golden=null;
+if(snake.some(s=>s.x==food.x&&s.y==food.y)||deewarPar(food))food=khaliJagah();
+playing=true;paused=false;wait=true;power.innerText='⏸️';
+clearInterval(timer);timer=setInterval(draw,ms);
+beep(659,.12,0);beep(880,.12,.12);beep(1174,.3,.24);bgStart();drawBoard();
+alert('❤️ Zinda ho gaye! Direction dabao, game chalegi')}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbTitle.innerText='🏆 '+modeNaam();lbParda.style.display='block';if(window.lbLoad)lbLoad(modeKey())}
 function bandLB(){naamSave2();lbParda.style.display='none'}
 function togglePanel(){if(playing&&!paused&&!wait){msg.style.display='block';setTimeout(()=>msg.style.display='none',1500);return}settingPanel.style.display=settingPanel.style.display=='block'?'none':'block'}
@@ -163,7 +205,7 @@ let musicOn=true,bgTimer=null,noteNo=0,dhun=[262,330,392,523,392,330,294,349,440
 function bgStart(){if(!musicOn||bgTimer)return;bgTimer=setInterval(()=>{beep(dhun[noteNo++%16],.22,0,.03)},260)}
 function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
 function setMusic(on){musicOn=on;musicBtn.innerText=on?'🎵 Music: On ▾':'🔇 Music: Off ▾';musicSub.style.display='none';if(on&&playing&&!paused)bgStart();else bgStop()}
-function reset(){clearInterval(countTimer);count=0;sent=false;pop=null;level=levelChoice=='auto'?1:levelChoice=='none'?0:+levelChoice;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;wait=false;document.getElementById('score').innerText=0;drawBoard()}
+function reset(){clearInterval(countTimer);count=0;sent=false;pop=null;revived=false;deadPending=false;level=levelChoice=='auto'?1:levelChoice=='none'?0:+levelChoice;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;wait=false;document.getElementById('score').innerText=0;coinsDikhao();drawBoard()}
 function gintiShuru(){if(count>0)return;count=3;beep(500,.15,0);drawBoard();countTimer=setInterval(()=>{count--;if(count>0){beep(500,.15,0);drawBoard()}else{clearInterval(countTimer);count=0;wait=false;beep(1000,.35,0);drawBoard()}},700)}
 function moveSnake(a,b){if(count>0)return;if(wait){if(!(a==-1&&b==0)){dx=a;dy=b}queue=[];wait=false;drawBoard();return}let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
 function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(snake.some(s=>s.x==p.x&&s.y==p.y)||deewarPar(p));return p}
@@ -190,17 +232,15 @@ x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(cx-3,cy-4,2.2,0,7);x.fil
 if(i==0){x.shadowBlur=0;x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();let px=dy,py=dx;[-1,1].forEach(k=>{let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill()})}}
 x.shadowBlur=0;
 if(pop&&Date.now()-pop.t<700){x.fillStyle='#ffeb3b';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText(pop.text,pop.x*20+10,pop.y*20-(Date.now()-pop.t)/35);x.textAlign='left'}
-if(wait&&count==0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.textAlign='center';x.font='bold 42px sans-serif';x.fillText('Level '+level,160,175);x.textAlign='left'}
+if(wait&&count==0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.textAlign='center';x.font='bold 42px sans-serif';x.fillText(revived?'❤️ Zinda!':'Level '+level,160,175);x.textAlign='left'}
 if(count>0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.font='bold 110px sans-serif';x.textAlign='center';x.fillText(count,160,200);x.textAlign='left'}}
 function draw(){
 if(wait||count>0)return;
 if(golden&&Date.now()>goldenTime)golden=null;
 if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
 let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
-if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=wait=false;power.innerText='▶️';
-lbMsg.innerText=localStorage.getItem('playerName')?'Score bhej raha hoon...':'Naam likho, score khud chala jayega';
-if(score>0&&localStorage.getItem('playerName')&&window.lbSave){sent=true;lbSave(score,modeKey())}
-if(score>record){record=score;localStorage.setItem(recordKey(),score);document.getElementById('record').innerText=record;beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
+if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=wait=false;power.innerText='▶️';deadPending=true;
+if(score>record){beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
 else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
 snake.unshift(head);let khaya=false;
 if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;pop={x:head.x,y:head.y,text:'+10 ✨',t:Date.now()};document.getElementById('score').innerText=score;food=khaliJagah();
@@ -220,7 +260,7 @@ let sx,sy;
 c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
 c.addEventListener('touchend',e=>{let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;if(Math.abs(ex)<20&&Math.abs(ey)<20)return;if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1)});
 setTheme(theme,{khet:'🌾 Khet',neon:'🌙 Neon',candy:'🍭 Candy',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'}[theme]);
-setSnake(snakeStyle,{hara:'🌿 Hara',neon:'🌙 Neon',candy:'🍭 Rainbow',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'}[snakeStyle]);
+setSnake(snakeStyle,{hara:'🌿 Hara',neon:'🌙 Neon',candy:'🍭 Rainbow',golden:'🥇 Golden',ocean:'🌊 Ocean',ice:'❄️ Ice'}[snakeStyle],true);
 reset();
 if(!localStorage.getItem('playerName'))lbParda.style.display='block';
 </script>
