@@ -161,8 +161,8 @@ function coinsDikhao(){document.getElementById('coins').innerText=myCoins();dabb
 function haiSkinId(s){let a=myAcc();return !skinPrice[s]||(a&&a.skins&&a.skins.includes(s))}
 function haiThemeId(t){let a=myAcc();return !themePrice[t]||(a&&a.themes&&a.themes.includes(t))}
 function talaLagao(){
-for(let id in themeNaam){let b=document.getElementById('th-'+id);if(b)b.innerText=themeNaam[id]+(haiThemeId(id)?'':' 🔒🪙'+themePrice[id])}
-for(let id in skinNaam){let b=document.getElementById('sk-'+id);if(b)b.innerText=skinNaam[id]+(haiSkinId(id)?'':' 🔒🪙'+skinPrice[id])}
+for(let id in themeNaam){let b=document.getElementById('th-'+id);if(b){b.innerText=themeNaam[id];b.style.display=haiThemeId(id)?'':'none'}}
+for(let id in skinNaam){let b=document.getElementById('sk-'+id);if(b){b.innerText=skinNaam[id];b.style.display=haiSkinId(id)?'':'none'}}
 }
 function missionBarhao(id,v){let today=new Date().toDateString(),m=JSON.parse(localStorage.getItem('sehyolMission')||'{}');if(m.date!=today)m={date:today,score:0,baali:0,star:0,claimed:{}};if(id=='score')m.score=Math.max(m.score||0,v);else m[id]=(m[id]||0)+v;localStorage.setItem('sehyolMission',JSON.stringify(m))}
 let acc0=myAcc();
