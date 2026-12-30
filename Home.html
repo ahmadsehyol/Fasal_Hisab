@@ -65,7 +65,6 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <button id="tabLogin" class="on" onclick="authTab('login')">Login</button>
 <button id="tabSignup" onclick="authTab('signup')">Sign Up</button>
 </div>
-
 <div id="loginBox">
 <div id="loginAvatar" style="font-size:64px">👤</div>
 <input id="loginName" placeholder="Apna naam" oninput="loginAvatarDikhao()">
@@ -75,19 +74,17 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <button class="forgot" onclick="authTab('forgot')">🤔 Password Bhool Gaye?</button>
 <p>Profile nahi hai? Upar <b>Sign Up</b> dabao</p>
 </div>
-
 <div id="forgotBox" style="display:none">
 <div style="font-size:64px">🤔</div>
 <h3 style="margin:6px">Forgot Password</h3>
 <p>Khufia sawal: <b>Tumhara pasandeeda janwar konsa hai?</b></p>
 <input id="forgotName" placeholder="Apna naam">
-<input id="forgotSecret" placeholder="Khufia jawab">
+<input id="forgotSecret" type="password" placeholder="Khufia jawab">
 <input id="forgotPass" type="password" placeholder="Naya password banao">
 <button class="eye" onclick="passDikhao('forgotPass',this)">👁️ Password Dikhao</button>
 <button class="big" onclick="forgotPassword()">Naya Password Banao ✅</button>
 <button class="forgot" onclick="authTab('login')">⬅️ Wapas Login</button>
 </div>
-
 <div id="signupBox" style="display:none">
 <p>Apni photo chuno:</p>
 <div class="avatars">
@@ -99,7 +96,7 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <input id="signupPass2" type="password" placeholder="Password dobara likho">
 <button class="eye" onclick="passDikhao('signupPass',this);passDikhao('signupPass2')">👁️ Password Dikhao</button>
 <p style="margin:10px 0 2px">🤫 Khufia sawal: Tumhara pasandeeda janwar konsa hai?</p>
-<input id="signupSecret" placeholder="Khufia jawab, Forgot ke liye">
+<input id="signupSecret" type="password" placeholder="Khufia jawab, Forgot ke liye">
 <button class="big" onclick="signup()">Sign Up Karo ✅</button>
 </div>
 </div>
@@ -138,13 +135,8 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <div class="recGrid">
 <div class="recBox"><span>🌾 Free Mode</span><b id="rec_free">0</b></div>
 <div class="recBox"><span>🧱 Wall Mode</span><b id="rec_wall">0</b></div>
-<div class="recBox"><span>🔄 Auto Level</span><b id="rec_auto">0</b></div>
+<div class="recBox"><span>🔄 Auto Mode</span><b id="rec_auto">0</b></div>
 <div class="recBox"><span>🪙 Coins</span><b id="coins2">0</b></div>
-<div class="recBox"><span>Level 1</span><b id="rec_level1">0</b></div>
-<div class="recBox"><span>Level 2</span><b id="rec_level2">0</b></div>
-<div class="recBox"><span>Level 3</span><b id="rec_level3">0</b></div>
-<div class="recBox"><span>Level 4</span><b id="rec_level4">0</b></div>
-<div class="recBox"><span>Level 5</span><b id="rec_level5">0</b></div>
 <div class="recBox"><span>🎚️ Level</span><b id="level2">1</b></div>
 </div></div>
 </section>
@@ -169,8 +161,9 @@ function popup(emoji,msg){popEmoji.innerText=emoji;popMsg.innerText=msg;popBg.st
 let accounts=JSON.parse(localStorage.getItem('sehyolAccounts')||'{}');
 let user=localStorage.getItem('sehyolUser')||'';
 let signupAvatar='😎';
-let modes=[['free','🌾 Free'],['wall','🧱 Wall'],['auto','🔄 Auto'],['level1','Level 1'],['level2','Level 2'],['level3','Level 3'],['level4','Level 4'],['level5','Level 5']];
+let modes=[['free','🌾 Free'],['wall','🧱 Wall'],['auto','🔄 Auto']];
 let homeMode=localStorage.getItem('sehyolHomeMode')||'free';
+if(!modes.some(m=>m[0]==homeMode))homeMode='free';
 function saveAccounts(){localStorage.setItem('sehyolAccounts',JSON.stringify(accounts))}
 function setUser(u){
  user=u;
