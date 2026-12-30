@@ -168,10 +168,8 @@ function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Ma
 function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||deewarPar(golden)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
 function eent(w){let r={neon:['#311b92','#00e5ff'],candy:['#ba68c8','#fff'],golden:['#3e2723','#ffd700'],ocean:['#01579b','#4fc3f7'],ice:['#81d4fa','#fff']}[theme]||['#8d5524','#5d3a1a'];x.fillStyle=r[0];x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle=r[1];x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()}
 function drawBoard(){
-let rang={neon:['#0d1026','#151a3d'],candy:['#ffe3f1','#ffd1e8'],golden:['#1a1200','#2a1d00'],ocean:['#01579b','#0277bd'],ice:['#ffffff','#e1f5fe']}[theme]||['#43a047','#388e3c'];
-for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=rang[(i+j)%2];x.fillRect(i*20,j*20,20,20)}
-let saj={khet:['🌸','🌼'],golden:['✨','🪙'],ocean:['🫧','🐚'],ice:['❄️','❄️'],candy:['🍬','🍭'],neon:['✨','💫']}[theme];
-x.font='11px serif';x.fillText(saj[0],42,58);x.fillText(saj[1],262,278);x.fillText(saj[0],282,78);x.fillText(saj[1],22,298);
+x.fillStyle={neon:'#0d1026',candy:'#ffd1e8',golden:'#1a1200',ocean:'#01579b',ice:'#e1f5fe'}[theme]||'#388e3c';
+x.fillRect(0,0,320,320);
 if(charo)for(let i=0;i<16;i++){eent({x:i,y:0});eent({x:i,y:15});eent({x:0,y:i});eent({x:15,y:i})}
 walls.forEach(eent);
 x.font='19px serif';x.fillText({neon:'🍎',candy:'🍬',golden:'🪙',ocean:'🐟',ice:'🍧'}[theme]||'🌾',food.x*20,food.y*20+17);
