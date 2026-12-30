@@ -32,9 +32,9 @@ body.theme-golden button{background:#1a1200;color:#ffd700;box-shadow:0 0 10px #f
 body.theme-golden button:active{background:#ffd700;color:#000}
 body.theme-ocean button{background:#e1f5fe;color:#01579b;box-shadow:0 4px 0 #0288d1}
 body.theme-ice button{background:#fff;color:#0277bd;box-shadow:0 4px 0 #81d4fa}
-#homeBtn{position:absolute;top:8px;left:8px;width:94px;height:38px;padding:0;border-radius:20px;font-size:15px;font-weight:bold;z-index:10;background:linear-gradient(#43a047,#2e7d32);color:#fff;box-shadow:0 4px 0 #14551c;white-space:nowrap}
-#dots{position:absolute;top:52px;left:8px;width:94px;height:38px;padding:0;border-radius:20px;font-size:15px;font-weight:bold;z-index:10;white-space:nowrap}
-.panel{display:none;position:absolute;left:8px;top:98px;z-index:9;background:rgba(0,0,0,.9);color:#fff;padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:260px;max-height:75dvh;overflow:auto}
+#homeBtn{position:absolute;top:8px;left:8px;width:96px;height:40px;padding:0;border-radius:22px;font-size:15px;font-weight:bold;z-index:10;background:linear-gradient(#81c784,#2e7d32);color:#fff;border:2px solid #ffd700;box-shadow:0 4px 0 #14551c,0 0 14px rgba(255,215,0,.8);white-space:nowrap;text-shadow:1px 1px 2px #000}
+#dots{position:absolute;top:54px;left:8px;width:96px;height:40px;padding:0;border-radius:22px;font-size:15px;font-weight:bold;z-index:10;background:linear-gradient(#ffffff,#e8f5e9);color:#2e7d32;border:2px solid #66bb6a;box-shadow:0 4px 0 #81c784,0 6px 14px rgba(0,0,0,.35);white-space:nowrap}
+.panel{display:none;position:absolute;left:8px;top:100px;z-index:9;background:rgba(0,0,0,.9);color:#fff;padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:260px;max-height:75dvh;overflow:auto}
 .panel button{font-size:15px;font-weight:bold;width:100%;height:auto;padding:11px;margin:4px 0}
 .sub{display:none;background:rgba(255,255,255,.12);border-radius:12px;padding:5px}
 .sub button{font-size:15px;width:auto;padding:9px 12px}
@@ -71,7 +71,7 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 </style></head>
 <body>
 <button id="homeBtn" onclick="location.href='Home.html'">🏠 Home</button>
-<button id="dots" onclick="togglePanel()">Setting</button>
+<button id="dots" onclick="togglePanel()">⚙️ Setting</button>
 <div id="msg">⏸️ Pehle game roko</div>
 <div class="panel" id="settingPanel">
 <button id="restart" onclick="restartGame()">🔄 Restart</button>
