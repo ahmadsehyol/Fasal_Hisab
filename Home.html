@@ -18,31 +18,59 @@ body{margin:0;background:linear-gradient(#1b5e20,#0d3311);color:white;min-height
 .game .icon{font-size:52px}
 .game h3{margin:0;font-size:23px}.game p{margin:4px 0;opacity:.9}
 .play{margin-left:auto;background:#76ff03;border:none;font-size:17px;font-weight:bold;padding:13px 18px;border-radius:14px}
-.big{width:100%;background:#ffeb3b;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px}
+.big{width:100%;background:#ffeb3b;border:none;font-size:18px;font-weight:bold;padding:15px;border-radius:15px;margin-top:8px}
+.red{background:#ff5252;color:white}
 input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-radius:12px}
 .avatars{font-size:34px;text-align:center;letter-spacing:8px}
+.avatars span{cursor:pointer}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex}
 .nav button{flex:1;background:none;border:none;color:white;font-size:14px;padding:10px 2px}
 .nav button b{display:block;font-size:24px}
 .page{display:none}.page.on{display:block}
-#splash{position:fixed;inset:0;background:#1b5e20;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;text-align:center}
-#lock{position:fixed;inset:0;background:#123d17;z-index:15;display:none;padding:24px;text-align:center}
+#auth{position:fixed;inset:0;background:linear-gradient(#1b5e20,#0d3311);z-index:20;padding:22px;overflow:auto;text-align:center}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tabs button{flex:1;padding:13px;border:none;border-radius:13px;font-size:17px;font-weight:bold;background:rgba(255,255,255,.25);color:white}
+.tabs button.on{background:#ffeb3b;color:black}
 .row{display:flex;justify-content:space-between;font-size:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.25)}
 </style>
 </head>
 <body>
-<div id="splash"><div style="font-size:80px">🎮</div><b>Sehyol Games</b><p id="salam"></p></div>
-<div id="lock">
-<div style="font-size:70px" id="lockAvatar">😎</div>
-<h2 id="lockName"></h2><p>Password likho 🔒</p>
-<input id="lockPass" type="password" placeholder="Password">
-<button class="big" onclick="unlock()">Kholna Hai ▶️</button>
+
+<div id="auth">
+<div style="font-size:72px">🎮</div>
+<h1 style="margin:4px">Sehyol Games</h1>
+<div class="tabs">
+<button id="tabLogin" class="on" onclick="authTab('login')">Login</button>
+<button id="tabSignup" onclick="authTab('signup')">Sign Up</button>
 </div>
+
+<div id="loginBox">
+<div style="font-size:54px">👤</div>
+<input id="loginName" placeholder="Apna naam">
+<input id="loginPass" type="password" placeholder="Password">
+<button class="big" onclick="login()">Login Karo ▶️</button>
+<p>Profile nahi hai? Upar <b>Sign Up</b> dabao</p>
+</div>
+
+<div id="signupBox" style="display:none">
+<p style="margin-bottom:4px">Apni photo chuno:</p>
+<div class="avatars">
+<span onclick="pickSignup('😎')">😎</span><span onclick="pickSignup('🦁')">🦁</span><span onclick="pickSignup('🐯')">🐯</span><span onclick="pickSignup('🚜')">🚜</span><span onclick="pickSignup('🌾')">🌾</span>
+</div>
+<div id="signupAvatar" style="font-size:54px">😎</div>
+<input id="signupName" placeholder="Apna naam">
+<input id="signupPass" type="password" placeholder="Password banao">
+<input id="signupPass2" type="password" placeholder="Password dobara likho">
+<button class="big" onclick="signup()">Sign Up Karo ✅</button>
+</div>
+</div>
+
 <div class="top">
 <div class="avatar" id="avatar">😎</div>
 <div><h2 id="hello">Assalam o Alaikum!</h2><p id="level">Level 1</p></div>
 <div class="coin">⭐ <span id="coins">0</span></div>
 </div>
+
 <section id="home" class="page on">
 <div class="card"><h3 style="margin-top:0">🎁 Roz Ka Inaam</h3><p>Roz app kholo, 50 coins lo!</p>
 <button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo ⭐</button></div>
@@ -52,20 +80,22 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
 <div class="card game"><div class="icon">🔜</div><div><h3>Nayi Game</h3><p>Jald aa rahi hai</p></div></div>
 </section>
+
 <section id="games" class="page">
 <div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3><p>Chawal ki baali khao 🌾</p></div>
 <button class="play" onclick="location.href='Sehyolgame.html'">Khelo ▶️</button></div>
 <div class="card game"><div class="icon">❌⭕</div><div><h3>Tic Cross</h3><p>Teen nishan ek line me</p></div>
 <button class="play" onclick="location.href='Tic.html'">Khelo ▶️</button></div>
 </section>
+
 <section id="board" class="page">
 <div class="card"><h3 style="margin-top:0">🏆 Mera Record</h3>
 <div class="row"><span>🐍 Snake Record</span><b id="snakeRecord2">0</b></div>
 <div class="row"><span>⭐ Coins</span><b id="coins2">0</b></div>
 <div class="row"><span>🎚️ Level</span><b id="level2">1</b></div>
-<p>Doston wala Leaderboard Snake game ke andar hai.</p>
 <button class="big" onclick="location.href='Sehyolgame.html'">Leaderboard Dekho 🏆</button></div>
 </section>
+
 <section id="profile" class="page">
 <div class="card" style="text-align:center">
 <div class="avatar" id="avatar2" style="margin:auto;width:90px;height:90px;font-size:58px">😎</div>
@@ -73,63 +103,93 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <div class="avatars">
 <span onclick="pick('😎')">😎</span><span onclick="pick('🦁')">🦁</span><span onclick="pick('🐯')">🐯</span><span onclick="pick('🚜')">🚜</span><span onclick="pick('🌾')">🌾</span>
 </div>
-<input id="pname" placeholder="Apna naam">
-<input id="ppass" type="password" placeholder="Naya password">
-<button class="big" onclick="saveProfile()">Profile Save Karo 💾</button>
+<input id="oldPass" type="password" placeholder="Purana password">
+<input id="newPass" type="password" placeholder="Naya password">
+<button class="big" onclick="changePass()">Password Badlo 🔒</button>
+<button class="big red" onclick="logout()">Logout 🚪</button>
 </div>
 </section>
+
 <nav class="nav">
 <button onclick="show('home')"><b>🏠</b>Home</button>
 <button onclick="show('games')"><b>🎮</b>Games</button>
 <button onclick="show('board')"><b>🏆</b>Record</button>
 <button onclick="show('profile')"><b>👤</b>Profile</button>
 </nav>
+
 <script>
 const $=id=>document.getElementById(id);
-let p=JSON.parse(localStorage.getItem('sehyolProfile')||'{"name":"Ahmad","avatar":"😎","pass":"","coins":0,"reward":""}');
+let accounts=JSON.parse(localStorage.getItem('sehyolAccounts')||'{}');
+let user=localStorage.getItem('sehyolUser')||'';
+let signupAvatar='😎';
 let record=localStorage.getItem('sehyolRecord')||localStorage.getItem('snakeRecord')||0;
-function save(){localStorage.setItem('sehyolProfile',JSON.stringify(p))}
+function saveAccounts(){localStorage.setItem('sehyolAccounts',JSON.stringify(accounts))}
+function me(){return accounts[user]}
+function authTab(t){
+ $('loginBox').style.display=t=='login'?'block':'none';
+ $('signupBox').style.display=t=='signup'?'block':'none';
+ $('tabLogin').className=t=='login'?'on':'';
+ $('tabSignup').className=t=='signup'?'on':'';
+}
+function pickSignup(a){signupAvatar=a;$('signupAvatar').innerText=a}
+function signup(){
+ let name=$('signupName').value.trim();
+ let pass=$('signupPass').value;
+ let pass2=$('signupPass2').value;
+ if(!name)return alert('Naam likho ✍️');
+ if(pass.length<4)return alert('Password kam se kam 4 harf ka rakho 🔒');
+ if(pass!=pass2)return alert('Dono password ek jaisay nahi hain ❌');
+ let key=name.toLowerCase();
+ if(accounts[key])return alert('Is naam ki profile pehle se hai, Login karo 👤');
+ accounts[key]={name:name,pass:pass,avatar:signupAvatar,coins:0,reward:''};
+ saveAccounts();
+ user=key;localStorage.setItem('sehyolUser',user);
+ alert('🎉 Sign Up ho gaya, '+name+'!');
+ draw();
+}
+function login(){
+ let key=$('loginName').value.trim().toLowerCase();
+ let pass=$('loginPass').value;
+ if(!accounts[key])return alert('Is naam ki profile nahi hai, pehle Sign Up karo 👤');
+ if(accounts[key].pass!=pass)return alert('Password galat hai ❌');
+ user=key;localStorage.setItem('sehyolUser',user);
+ $('loginPass').value='';
+ draw();
+}
+function logout(){
+ user='';localStorage.removeItem('sehyolUser');
+ draw();show('home');
+}
+function changePass(){
+ if($('oldPass').value!=me().pass)return alert('Purana password galat hai ❌');
+ if($('newPass').value.length<4)return alert('Naya password kam se kam 4 harf ka rakho 🔒');
+ me().pass=$('newPass').value;
+ $('oldPass').value=$('newPass').value='';
+ saveAccounts();alert('Password badal gaya ✅');
+}
+function pick(a){me().avatar=a;saveAccounts();draw()}
+function reward(){
+ let today=new Date().toDateString();
+ if(me().reward==today)return;
+ me().reward=today;me().coins+=50;saveAccounts();draw();
+ alert('🎉 50 coins mil gaye!');
+}
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
 function draw(){
- let lv=Math.floor(p.coins/200)+1;
+ if(!user||!me()){$('auth').style.display='block';return}
+ $('auth').style.display='none';
+ let p=me(),lv=Math.floor(p.coins/200)+1;
  $('avatar').innerText=$('avatar2').innerText=p.avatar;
  $('hello').innerText='Assalam o Alaikum, '+p.name+'!';
  $('profileName').innerText=p.name;
- $('pname').value=p.name;
  $('coins').innerText=$('coins2').innerText=p.coins;
- $('level').innerText='Level '+lv;
- $('level2').innerText=lv;
+ $('level').innerText='Level '+lv;$('level2').innerText=lv;
  $('snakeRecord').innerText=$('snakeRecord2').innerText=record;
- $('salam').innerText='Assalam o Alaikum, '+p.name+'!';
  let today=new Date().toDateString();
  $('rewardBtn').innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo ⭐';
  $('rewardBtn').disabled=p.reward==today;
 }
-function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
-function pick(a){p.avatar=a;save();draw()}
-function saveProfile(){
- let n=$('pname').value.trim();
- if(n)p.name=n;
- if($('ppass').value)p.pass=$('ppass').value;
- $('ppass').value='';save();draw();
- alert('Profile save ho gayi ✅');
-}
-function reward(){
- let today=new Date().toDateString();
- if(p.reward==today)return;
- p.reward=today;p.coins+=50;save();draw();
- alert('🎉 50 coins mil gaye!');
-}
-function unlock(){
- if($('lockPass').value==p.pass){$('lock').style.display='none';sessionStorage.setItem('sehyolOpen','1')}
- else alert('Password galat hai ❌');
-}
 draw();
-setTimeout(()=>$('splash').style.display='none',1300);
-if(p.pass&&!sessionStorage.getItem('sehyolOpen')){
- $('lockAvatar').innerText=p.avatar;
- $('lockName').innerText=p.name;
- $('lock').style.display='block';
-}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script>
 </body>
