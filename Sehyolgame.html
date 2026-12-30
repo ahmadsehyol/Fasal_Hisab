@@ -285,3 +285,53 @@ x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(cx-3,cy-4,2.2,0,7);x.fil
 if(i==0){x.shadowBlur=0;x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();let px=dy,py=dx;[-1,1].forEach(k=>{let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill()})}}
 x.shadowBlur=0;
 if(pop&&Date.now()-pop.t<700){x.fillStyle='#ffeb3b';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText(pop.text,pop.x*20+10,pop.y*20-(Date.now()-pop.t)/35);x.textAlign='left'}
+if(wait&&count==0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.textAlign='center';x.font='bold 42px sans-serif';x.fillText(revived?'❤️ Zinda!':'Level '+level,160,175);x.textAlign='left'}
+if(count>0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.font='bold 110px sans-serif';x.textAlign='center';x.fillText(count,160,200);x.textAlign='left'}}
+function draw(){
+if(wait||count>0)return;
+if(golden&&Date.now()>goldenTime)golden=null;
+if(queue.length){let n=queue.shift();dx=n[0];dy=n[1]}
+let head={x:(snake[0].x+dx+16)%16,y:(snake[0].y+dy+16)%16};
+if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer);timer=null;bgStop();playing=paused=wait=false;power.innerText='▶️';deadPending=true;
+if(score>record){beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
+else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
+snake.unshift(head);let khaya=false;
+if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;missionBarhao('baali',1);missionBarhao('score',score);pop={x:head.x,y:head.y,text:'+10 ✨',t:Date.now()};document.getElementById('score').innerText=score;food=khaliJagah();
+if(levelChoice=='auto'&&khaye%9==0&&level<5){level++;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];golden=null;food=khaliJagah();wait=true;beep(659,.12,.1);beep(880,.12,.22);beep(1174,.3,.34)}
+else if(khaye%5==0&&!golden)goldenBanao()}
+if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);beep(1568,.25,.18);khaya=true;golden=null;score+=50;missionBarhao('star',1);missionBarhao('score',score);pop={x:head.x,y:head.y,text:'+50 ⭐',t:Date.now()};document.getElementById('score').innerText=score}
+if(!khaya)snake.pop();drawBoard()}
+function startGame(){bandPanel();bandDabba();bandLB();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();
+if(count>0)return;
+if(playing&&wait){wait=false;power.innerText='⏸️';drawBoard();return}
+if(!playing){beep(500,.12,0);beep(500,.12,.25);beep(500,.12,.5);beep(1000,.35,.75);reset();playing=true;paused=false;power.innerText='⏸️';timer=setInterval(draw,ms);setTimeout(()=>{if(playing&&!paused)bgStart()},1100)}
+else if(!paused){paused=true;clearInterval(timer);timer=null;bgStop();power.innerText='▶️';drawBoard()}
+else{paused=false;if(golden)goldenTime=Date.now()+6000;power.innerText='⏸️';wait=true;timer=setInterval(draw,ms);gintiShuru();setTimeout(()=>{if(playing&&!paused)bgStart()},2200);drawBoard()}}
+function restartGame(){clearInterval(timer);clearInterval(countTimer);count=0;timer=null;bgStop();playing=paused=wait=false;startGame()}
+function setSpeed(v,n){ms=v;speedBtn.innerText='⚡ Speed: '+n+' ▾';speedSub.style.display='none';if(playing&&!paused){clearInterval(timer);timer=setInterval(draw,ms)}}
+let sx,sy;
+c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
+c.addEventListener('touchend',e=>{let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;if(Math.abs(ex)<20&&Math.abs(ey)<20)return;if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1)});
+talaLagao();
+setTheme(theme,themeNaam[theme]||themeNaam.khet,true);
+setSnake(snakeStyle,skinNaam[snakeStyle]||skinNaam.hara,true);
+reset();
+if(!localStorage.getItem('playerName'))lbParda.style.display='block';
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,addDoc,getDocs,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
+let abMode='free';
+function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('time khatam')),10000))])}
+window.lbLoad=async(m)=>{abMode=m||abMode;lbList.innerHTML='<li>Load ho raha hai...</li>';
+try{
+let snap=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',abMode))));
+let rows=[];snap.forEach(d=>rows.push(d.data()));
+rows.sort((a,b)=>b.score-a.score);
+lbList.innerHTML=rows.length?rows.slice(0,10).map(r=>'<li>'+(r.avatar||'👤')+' '+r.name+' ⭐ <b>'+r.score+'</b></li>').join(''):'<li>Abhi koi score nahi, pehle tum khelo 🎮</li>';
+}catch(e){lbList.innerHTML='<li>Load nahi hua, internet check karo 📶</li>'}};
+window.lbSave=async(score,mode)=>{
+try{await timeout(addDoc(collection(db,'scores'),{name:localStorage.getItem('playerName')||'Khiladi',avatar:localStorage.getItem('playerAvatar')||'👤',score:score,mode:mode,time:serverTimestamp()}))}catch(e){}};
+</script>
+</body></html>
