@@ -240,12 +240,24 @@ function revive(){
 if(myCoins()<100){popup('🪙','Coins kam hain!');return}
 saveAcc(p=>p.coins-=100);
 revived=true;deadPending=false;parda.style.display='none';
-snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];golden=null;
+queue=[];golden=null;
+let dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+function safeDir(){
+ return dirs.find(d=>{
+  let n={x:(snake[0].x+d[0]+16)%16,y:(snake[0].y+d[1]+16)%16};
+  return !deewarPar(n)&&!snake.slice(0,-1).some(s=>s.x==n.x&&s.y==n.y);
+ });
+}
+let d=safeDir();
+while(!d&&snake.length>3){
+ snake=snake.slice(0,Math.max(3,Math.floor(snake.length/2)));
+ d=safeDir();
+}
+if(d){dx=d[0];dy=d[1]}
 if(snake.some(s=>s.x==food.x&&s.y==food.y)||deewarPar(food))food=khaliJagah();
 playing=true;paused=false;wait=true;power.innerText='⏸️';
 clearInterval(timer);timer=setInterval(draw,ms);
-beep(659,.12,0);beep(880,.12,.12);beep(1174,.3,.24);bgStart();drawBoard();
-popup('❤️','Zinda ho gaye!\nDirection dabao,\ngame chalegi')}
+beep(659,.12,0);beep(880,.12,.12);beep(1174,.3,.24);bgStart();drawBoard()}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbTitle.innerText='🏆 '+modeNaam();lbParda.style.display='block';if(window.lbLoad)lbLoad(modeKey())}
 function bandLB(){naamSave2();lbParda.style.display='none'}
 function togglePanel(){if(playing&&!paused&&!wait){msg.style.display='block';setTimeout(()=>msg.style.display='none',1500);return}settingPanel.style.display=settingPanel.style.display=='block'?'none':'block'}
@@ -259,7 +271,7 @@ function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
 function setMusic(on){musicOn=on;musicBtn.innerText=on?'🎵 Music: On ▾':'🔇 Music: Off ▾';musicSub.style.display='none';if(on&&playing&&!paused)bgStart();else bgStop()}
 function reset(){clearInterval(countTimer);count=0;sent=false;pop=null;revived=false;deadPending=false;level=levelChoice=='auto'?1:levelChoice=='none'?0:+levelChoice;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;wait=false;document.getElementById('score').innerText=0;coinsDikhao();drawBoard()}
 function gintiShuru(){if(count>0)return;count=3;beep(500,.15,0);drawBoard();countTimer=setInterval(()=>{count--;if(count>0){beep(500,.15,0);drawBoard()}else{clearInterval(countTimer);count=0;wait=false;beep(1000,.35,0);drawBoard()}},700)}
-function moveSnake(a,b){if(count>0)return;if(wait){if(!(a==-1&&b==0)){dx=a;dy=b}queue=[];wait=false;drawBoard();return}let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
+function moveSnake(a,b){if(count>0)return;if(wait){if(!(a==-dx&&b==-dy)){dx=a;dy=b}queue=[];wait=false;drawBoard();return}let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
 function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(snake.some(s=>s.x==p.x&&s.y==p.y)||deewarPar(p));return p}
 function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||deewarPar(golden)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
 function eent(w){let r={neon:['#311b92','#00e5ff'],candy:['#ba68c8','#fff'],golden:['#3e2723','#ffd700'],ocean:['#01579b','#4fc3f7'],ice:['#81d4fa','#fff']}[theme]||['#8d5524','#5d3a1a'];x.fillStyle=r[0];x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle=r[1];x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()}
