@@ -33,6 +33,13 @@ select{font-size:16px;font-weight:bold;padding:8px;border:none;border-radius:12p
 .tabs button{flex:1;padding:13px;border:none;border-radius:13px;font-size:17px;font-weight:bold;background:rgba(255,255,255,.25);color:white}
 .tabs button.on{background:#ffeb3b;color:black}
 .row{display:flex;justify-content:space-between;font-size:18px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.25)}
+#lbParda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30}
+.lbDabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;width:300px;max-height:88dvh;overflow:auto;border-radius:20px;padding:20px;text-align:center}
+.lbDabba h2{margin:0 0 10px}
+.lbDabba select{width:100%;padding:12px}
+#lbList{text-align:left;font-size:18px;padding-left:28px}
+#lbList li{margin:8px 0}
+.lbBand{width:100%;padding:13px;font-size:18px;font-weight:bold;background:#2e7d32;color:#fff;border:none;border-radius:14px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -112,7 +119,7 @@ select{font-size:16px;font-weight:bold;padding:8px;border:none;border-radius:12p
 <div class="row"><span>Level 5</span><b id="rec_level5">0</b></div>
 <div class="row"><span>🪙 Coins</span><b id="coins2">0</b></div>
 <div class="row"><span>🎚️ Level</span><b id="level2">1</b></div>
-<button class="big" onclick="location.href='Sehyolgame.html'">Leaderboard Dekho 🏆</button></div>
+<button class="big" onclick="kholoLeaderboard()">Leaderboard Dekho 🏆</button></div>
 </section>
 
 <section id="profile" class="page">
@@ -128,6 +135,22 @@ select{font-size:16px;font-weight:bold;padding:8px;border:none;border-radius:12p
 <button class="big red" onclick="logout()">Logout 🚪</button>
 </div>
 </section>
+
+<div id="lbParda"><div class="lbDabba">
+<h2>🏆 Leaderboard</h2>
+<select id="lbMode" onchange="lbModeBadlo()">
+<option value="free">🌾 Free Mode</option>
+<option value="wall">🧱 Wall Mode</option>
+<option value="auto">🔄 Auto Level</option>
+<option value="level1">Level 1</option>
+<option value="level2">Level 2</option>
+<option value="level3">Level 3</option>
+<option value="level4">Level 4</option>
+<option value="level5">Level 5</option>
+</select>
+<ol id="lbList"><li>Load ho raha hai...</li></ol>
+<button class="lbBand" onclick="bandLeaderboard()">Band Karo</button>
+</div></div>
 
 <nav class="nav">
 <button onclick="show('home')"><b>🏠</b>Home</button>
@@ -189,6 +212,17 @@ function modeBadlo(){
  localStorage.setItem('sehyolHomeMode',$('modeSelect').value);
  $('snakeRecord').innerText=modeRecord($('modeSelect').value);
 }
+function kholoLeaderboard(){
+ $('lbParda').style.display='block';
+ $('lbMode').value=localStorage.getItem('sehyolHomeMode')||'free';
+ lbModeBadlo();
+}
+function lbModeBadlo(){
+ $('lbList').innerHTML='<li>Load ho raha hai...</li>';
+ if(window.lbLoadHome)window.lbLoadHome($('lbMode').value);
+ else setTimeout(lbModeBadlo,800);
+}
+function bandLeaderboard(){$('lbParda').style.display='none'}
 function draw(){
  accounts=JSON.parse(localStorage.getItem('sehyolAccounts')||'{}');
  if(!user||!me()){$('auth').style.display='block';return}
@@ -211,6 +245,23 @@ if('serviceWorker' in navigator){
  navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister()));
 }
 if(window.caches)caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)));
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,getDocs,query,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
+function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('time khatam')),10000))])}
+window.lbLoadHome=async(m)=>{
+ let list=document.getElementById('lbList');
+ try{
+  let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',m))));
+  let arr=[];s.forEach(d=>arr.push(d.data()));
+  arr.sort((a,b)=>b.score-a.score);arr=arr.slice(0,10);
+  list.innerHTML='';
+  if(!arr.length)list.innerHTML='<li>Abhi koi score nahi</li>';
+  arr.forEach(a=>{let li=document.createElement('li');li.textContent=(a.avatar||'👤')+' '+a.name+' - '+a.score;list.appendChild(li)});
+ }catch(e){list.innerHTML='<li>Nahi khula: '+e.message+'</li>'}
+};
 </script>
 </body>
 </html>
