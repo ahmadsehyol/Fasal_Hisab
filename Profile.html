@@ -21,10 +21,11 @@ h2{font-size:19px;margin:24px 0 10px}
 #emojis button{width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.15);font-size:28px;padding:0}
 #emojis button.chuna{border-color:#ffd700;background:#ffeb3b;transform:scale(1.12)}
 .box{max-width:380px;margin:0 auto;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:20px;padding:16px}
+.box p{margin:4px 0 10px;color:#e8f5e9}
 .box input{width:100%;font-size:17px;padding:13px;margin:6px 0;border:none;border-radius:12px;text-align:center}
 .box button{width:100%;border:none;border-radius:15px;padding:15px;font-size:18px;font-weight:bold;background:#ffeb3b;color:#000;margin-top:6px}
+.box button.eye{background:rgba(255,255,255,.25);color:#fff;font-size:15px;padding:11px}
 #logout{width:100%;max-width:380px;margin:24px auto 10px;display:block;border:none;border-radius:18px;padding:16px;font-size:19px;font-weight:bold;background:linear-gradient(#e53935,#b71c1c);color:#fff;box-shadow:0 5px 0 #7f0000}
-#logout:active{transform:translateY(3px);box-shadow:0 2px 0 #7f0000}
 .nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex;z-index:9}
 .nav button{flex:1;background:none;border:none;color:white;font-size:13px;padding:8px 0 10px}
 .nav button span{display:block;font-size:24px}
@@ -62,7 +63,14 @@ h2{font-size:19px;margin:24px 0 10px}
 <div class="box">
 <input id="oldPass" type="password" placeholder="Purana password">
 <input id="newPass" type="password" placeholder="Naya password">
+<button class="eye" onclick="passDikhao(this)">👁️ Password Dikhao</button>
 <button onclick="changePass()">Password Badlo 🔒</button>
+</div>
+<h2>🤫 Forgot Password Ke Liye</h2>
+<div class="box">
+<p>Khufia sawal: <b>Tumhara pasandeeda janwar konsa hai?</b><br>Password bhool jao to ye jawab likhna hoga.</p>
+<input id="secretAns" maxlength="30" placeholder="Khufia jawab likho, jaise Sher">
+<button onclick="secretSave()">Khufia Jawab Save Karo 🤫</button>
 </div>
 <button id="logout" onclick="logout()">🚪 Logout</button>
 
@@ -90,16 +98,22 @@ function popBand(){$('popBg').style.display='none';popFn=null}
 function popHaan(){let f=popFn;popBand();if(f)f()}
 function accounts(){return JSON.parse(localStorage.getItem('sehyolAccounts')||'{}')}
 function myAcc(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?a[u]:null}
+function passDikhao(btn){
+ let dikha=$('oldPass').type=='password';
+ $('oldPass').type=$('newPass').type=dikha?'text':'password';
+ btn.innerText=dikha?'🙈 Password Chhupao':'👁️ Password Dikhao';
+}
 let emojiList=['😎','🦁','🐍','👑','🔥','⭐','😺','🐯','🦅','🤖','👽','🎮','🚜','🌾'];
 function dikhao(){
  let acc=myAcc();
  if(!acc){
   $('avatar').innerText='👤';$('profileName').innerText='Login Nahi Hai';$('sub').innerText='Pehle Home se login karo';
-  $('coins').innerText=0;$('skins').innerText='0/6';$('themes').innerText='0/6';$('newName').value='';
+  $('coins').innerText=0;$('skins').innerText='0/6';$('themes').innerText='0/6';$('newName').value='';$('secretAns').value='';
  }else{
   $('avatar').innerText=acc.avatar||'😎';
   $('profileName').innerText=acc.name||'Khiladi';
   $('newName').value=acc.name||'';
+  $('secretAns').value=acc.secret||'';
   $('coins').innerText=acc.coins||0;
   $('skins').innerText=(1+(acc.skins?acc.skins.length:0))+'/6';
   $('themes').innerText=(1+(acc.themes?acc.themes.length:0))+'/6';
@@ -117,8 +131,7 @@ function avatarBadlo(e){
  a[u].avatar=e;
  localStorage.setItem('sehyolAccounts',JSON.stringify(a));
  localStorage.setItem('playerAvatar',e);
- dikhao();
- popup(e,'Avatar badal gaya!');
+ dikhao();popup(e,'Avatar badal gaya!');
 }
 function naamBadlo(){
  let acc=myAcc();
@@ -128,15 +141,13 @@ function naamBadlo(){
  let a=accounts(),u=localStorage.getItem('sehyolUser'),key=naya.toLowerCase();
  if(key!=u&&a[key]){popup('👤','Is naam ki profile\npehle se hai');return}
  popup('✍️','Naam badal kar\n'+naya+' kar dun?\nLogin bhi isi naam se hoga',()=>{
-  a[key]=a[u];
-  a[key].name=naya;
+  a[key]=a[u];a[key].name=naya;
   if(key!=u)delete a[u];
   localStorage.setItem('sehyolAccounts',JSON.stringify(a));
   localStorage.setItem('sehyolUser',key);
   localStorage.setItem('sehyolLastUser',key);
   localStorage.setItem('playerName',naya);
-  dikhao();
-  popup('🎉','Naam badal gaya,\n'+naya+'!');
+  dikhao();popup('🎉','Naam badal gaya,\n'+naya+'!');
  });
 }
 function changePass(){
@@ -149,6 +160,15 @@ function changePass(){
  localStorage.setItem('sehyolAccounts',JSON.stringify(a));
  $('oldPass').value=$('newPass').value='';
  popup('✅','Password\nbadal gaya!');
+}
+function secretSave(){
+ if(!myAcc()){popup('👤','Pehle Home se\nLogin karo');return}
+ let jawab=$('secretAns').value.trim();
+ if(jawab.length<2){popup('🤫','Khufia jawab likho');return}
+ let a=accounts(),u=localStorage.getItem('sehyolUser');
+ a[u].secret=jawab;
+ localStorage.setItem('sehyolAccounts',JSON.stringify(a));
+ popup('🤫','Khufia jawab\nsave ho gaya!\nYaad rakhna');
 }
 function logout(){
  if(!myAcc()){location.href='Home.html';return}
