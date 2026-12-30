@@ -8,18 +8,18 @@
 body{font-family:sans-serif;margin:0;min-height:100dvh;color:#fff;text-align:center;overflow:hidden;
 background:linear-gradient(160deg,#0d1b6e,#3b0a8f 45%,#7b1fa2 75%,#c2185b);background-size:200% 200%;animation:bg 10s ease infinite}
 @keyframes bg{0%,100%{background-position:0% 0%}50%{background-position:100% 100%}}
-.sitara{position:absolute;pointer-events:none;animation:ur 7s linear infinite;opacity:0}
-@keyframes ur{0%{transform:translateY(105dvh) rotate(0deg);opacity:0}10%{opacity:.9}90%{opacity:.9}100%{transform:translateY(-10dvh) rotate(300deg);opacity:0}}
-.wrap{position:relative;z-index:2;padding:34px 18px 20px;max-width:430px;margin:auto}
-.logo{font-size:64px;display:inline-block;animation:uchal 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.sitara{position:absolute;z-index:1;pointer-events:none;animation:ur 7s linear infinite;opacity:0}
+@keyframes ur{0%{transform:translateY(105dvh) rotate(0deg);opacity:0}10%{opacity:.95}90%{opacity:.95}100%{transform:translateY(-10dvh) rotate(300deg);opacity:0}}
+.wrap{position:relative;z-index:2;padding:30px 16px 20px;max-width:430px;margin:auto}
+.logo{font-size:58px;display:inline-block;animation:uchal 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 @keyframes uchal{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
-h1{font-size:42px;margin:2px 0 28px;letter-spacing:.5px;
+h1{font-size:40px;margin:2px 0 26px;white-space:nowrap;
 background:linear-gradient(90deg,#fff,#ffe082,#ff80ab,#82b1ff,#fff);background-size:200% auto;
 -webkit-background-clip:text;background-clip:text;color:transparent;animation:chamak 3s linear infinite;
 filter:drop-shadow(0 0 14px rgba(130,177,255,.75))}
 @keyframes chamak{to{background-position:200% center}}
-.card{display:flex;align-items:center;gap:16px;text-decoration:none;color:#fff;text-align:left;
-margin:16px 0;padding:20px 18px;border-radius:26px;position:relative;overflow:hidden;
+.card{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;text-align:left;
+margin:14px 0;padding:16px 14px;border-radius:24px;position:relative;overflow:hidden;
 border:2px solid rgba(255,255,255,.45);box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5);
 transition:transform .12s}
 .card:active{transform:scale(.96)}
@@ -28,14 +28,15 @@ background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent)
 @keyframes shine{0%{left:-70%}55%,100%{left:130%}}
 .snake{background:linear-gradient(135deg,#66bb6a,#2e7d32 60%,#1b5e20)}
 .tic{background:linear-gradient(135deg,#ffb74d,#f4511e 60%,#bf360c)}
-.icon{font-size:52px;background:rgba(255,255,255,.22);width:84px;height:84px;flex:0 0 84px;
-display:flex;align-items:center;justify-content:center;border-radius:22px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
-.xo{font-size:34px;font-weight:900;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
-.name{font-size:27px;font-weight:900;text-shadow:0 2px 5px rgba(0,0,0,.45)}
-.detail{font-size:15px;opacity:.95;margin-top:3px;line-height:1.35}
-.play{margin-left:auto;font-size:15px;font-weight:900;background:#fff;color:#333;
-padding:10px 14px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap}
-.footer{margin-top:28px;font-size:15px;color:#d1c4e9;text-shadow:0 2px 5px rgba(0,0,0,.6)}
+.icon{font-size:40px;background:rgba(255,255,255,.22);width:66px;height:66px;flex:0 0 66px;
+display:flex;align-items:center;justify-content:center;border-radius:18px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.xo{font-size:26px;font-weight:900;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.35)}
+.beech{flex:1;min-width:0}
+.name{font-size:24px;font-weight:900;white-space:nowrap;text-shadow:0 2px 5px rgba(0,0,0,.45)}
+.detail{font-size:13px;opacity:.95;margin-top:3px;line-height:1.4}
+.play{font-size:14px;font-weight:900;background:#fff;color:#333;
+padding:9px 12px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35);white-space:nowrap}
+.footer{margin-top:26px;font-size:15px;color:#d1c4e9;text-shadow:0 2px 5px rgba(0,0,0,.6)}
 </style></head>
 <body>
 <div class="wrap">
@@ -44,7 +45,7 @@ padding:10px 14px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35);white-sp
 
 <a class="card snake" href="Sehyolgame.html">
 <div class="icon">🐍</div>
-<div>
+<div class="beech">
 <div class="name">Snake Game</div>
 <div class="detail">🌾 Khet, 🌙 Neon, Level 1-5<br>🏆 Leaderboard bhi hai!</div>
 </div>
@@ -53,7 +54,7 @@ padding:10px 14px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35);white-sp
 
 <a class="card tic" href="Tic.html">
 <div class="icon xo">❌⭕</div>
-<div>
+<div class="beech">
 <div class="name">Tic Cross</div>
 <div class="detail">🤖 Computer se muqabla<br>⭐ Level jeeto, aagay barho!</div>
 </div>
@@ -64,11 +65,11 @@ padding:10px 14px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.35);white-sp
 </div>
 <script>
 let cheezein=['⭐','✨','🎈','🫧','💫','🌟'];
-for(let i=0;i<22;i++){
+for(let i=0;i<26;i++){
 let s=document.createElement('div');
 s.className='sitara';
 s.innerText=cheezein[i%cheezein.length];
-s.style.left=Math.random()*96+'vw';
+s.style.left=Math.random()*94+'vw';
 s.style.fontSize=(14+Math.random()*22)+'px';
 s.style.animationDuration=(5+Math.random()*6)+'s';
 s.style.animationDelay=(-Math.random()*8)+'s';
