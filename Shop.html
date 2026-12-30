@@ -84,12 +84,12 @@ let skins=[
  {id:'candy',name:'🍭 Rainbow Snake',desc:'Har hissa alag rang ka',price:2500,colors:['#ff5252','#ffeb3b','#76ff03','#00b0ff']}
 ];
 let themes=[
- {id:'khet',name:'🌾 Hara Khet',desc:'Asli wala hara rang',price:0,emoji:'🌾',bg:'linear-gradient(#1b5e20,#0d3311)'},
- {id:'raat',name:'🌙 Raat',desc:'Kala neela andhera',price:500,emoji:'⭐',bg:'linear-gradient(#1a237e,#050510)'},
- {id:'samandar',name:'🌊 Samandar',desc:'Gehra neela pani',price:1000,emoji:'🐠',bg:'linear-gradient(#0277bd,#012a4a)'},
- {id:'registan',name:'🏜️ Registan',desc:'Ret wala sunahra rang',price:1500,emoji:'🐪',bg:'linear-gradient(#e65100,#4e2600)'},
- {id:'barf',name:'❄️ Barf',desc:'Thanda safed neela',price:2000,emoji:'⛄',bg:'linear-gradient(#4fc3f7,#01579b)'},
- {id:'aag',name:'🔥 Aag',desc:'Laal narangi aag',price:2500,emoji:'🔥',bg:'linear-gradient(#b71c1c,#2b0000)'}
+ {id:'khet',name:'🌾 Khet',desc:'Asli wala hara rang',price:0,emoji:'🌾',bg:'linear-gradient(#1b5e20,#0d3311)'},
+ {id:'neon',name:'🌙 Neon',desc:'Andhere me chamakta hai',price:500,emoji:'⭐',bg:'linear-gradient(#1a237e,#050510)'},
+ {id:'candy',name:'🍭 Candy',desc:'Gulabi meetha rang',price:1000,emoji:'🍭',bg:'linear-gradient(#ec407a,#8e24aa)'},
+ {id:'golden',name:'🥇 Golden',desc:'Sunehra chamakta rang',price:1500,emoji:'🥇',bg:'linear-gradient(#f9a825,#6d4c00)'},
+ {id:'ocean',name:'🌊 Ocean',desc:'Gehra neela pani',price:2000,emoji:'🐠',bg:'linear-gradient(#0277bd,#012a4a)'},
+ {id:'ice',name:'❄️ Ice',desc:'Thanda safed neela',price:2500,emoji:'⛄',bg:'linear-gradient(#4fc3f7,#01579b)'}
 ];
 function accounts(){return JSON.parse(localStorage.getItem('sehyolAccounts')||'{}')}
 function me(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?a[u]:null}
