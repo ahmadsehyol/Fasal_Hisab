@@ -5,12 +5,20 @@
 <title>Sehyol Snake Game</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:sans-serif;background:linear-gradient(#1b5e20,#0d3311);color:#fff;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden}
+body{font-family:sans-serif;background:linear-gradient(#2e7d32,#0d3311);color:#fff;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden;transition:.3s}
+body.theme-neon{background:radial-gradient(circle at top,#1a237e,#000)}
+body.theme-candy{background:linear-gradient(#ff80ab,#7e57c2)}
 h1{font-size:23px;margin:9px 4px 4px 102px;text-align:left;text-shadow:2px 2px 4px #000;white-space:nowrap}
+body.theme-neon h1{text-shadow:0 0 12px #00e5ff,0 0 25px #d500f9}
 h3{margin:5px auto;font-size:15px;background:rgba(0,0,0,.35);width:fit-content;padding:5px 14px;border-radius:20px}
-canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px)}
-button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:#fff;box-shadow:0 4px 0 #999}
-button:active{background:#ffeb3b}
+canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,300px);height:min(92vw,300px);box-shadow:0 8px 25px rgba(0,0,0,.5)}
+body.theme-neon canvas{border-color:#00e5ff;box-shadow:0 0 20px #00e5ff,0 0 40px #d500f9}
+body.theme-candy canvas{border-color:#fff;box-shadow:0 8px 25px rgba(0,0,0,.35)}
+button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:#fff;box-shadow:0 4px 0 #999;transition:.1s}
+button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #999}
+body.theme-neon button{background:#111;color:#00e5ff;box-shadow:0 0 12px #00e5ff}
+body.theme-neon button:active{background:#d500f9;color:#fff}
+body.theme-candy button{background:#fff0f6;color:#c2185b;box-shadow:0 4px 0 #f48fb1}
 #dots{position:absolute;top:6px;left:8px;width:auto;height:42px;padding:0 14px;border-radius:22px;font-size:17px;font-weight:bold;z-index:10}
 .panel{display:none;position:absolute;left:8px;top:56px;z-index:9;background:rgba(0,0,0,.9);padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:260px;max-height:82dvh;overflow:auto}
 .panel button{font-size:15px;font-weight:bold;width:100%;height:auto;padding:11px;margin:4px 0}
@@ -21,6 +29,8 @@ button:active{background:#ffeb3b}
 #msg{display:none;position:absolute;left:50%;top:58px;transform:translateX(-50%);background:#c62828;padding:7px 16px;border-radius:20px;font-weight:bold;z-index:11}
 #pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center}
 #power{background:#ffeb3b;font-weight:bold}
+body.theme-neon #power{background:#d500f9;color:#fff;box-shadow:0 0 16px #d500f9}
+body.theme-candy #power{background:#ffeb3b;color:#c2185b}
 .khali{visibility:hidden}
 #parda,#lbParda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
 .dabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;width:290px;max-height:88dvh;overflow:auto;border-radius:20px;padding:20px}
@@ -37,6 +47,12 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 <div class="panel" id="settingPanel">
 <button id="restart" onclick="restartGame()">🔄 Restart</button>
 <button onclick="kholoLB()">🏆 Leaderboard</button>
+<button id="themeBtn" onclick="toggleSub('themeSub')">🎨 Theme: 🌾 Khet ▾</button>
+<div class="sub" id="themeSub">
+<button class="bara" onclick="setTheme('khet','🌾 Khet')">🌾 Khet</button>
+<button class="bara" onclick="setTheme('neon','🌙 Neon')">🌙 Neon</button>
+<button class="bara" onclick="setTheme('candy','🍭 Candy')">🍭 Candy</button>
+</div>
 <button id="modeBtn" onclick="toggleSub('modeSub')">🎮 Game Mode: Free Mode ▾</button>
 <div class="sub" id="modeSub">
 <button class="bara" onclick="setMode('sada')">🌾 Free Mode</button>
@@ -74,9 +90,10 @@ input{width:100%;font-size:17px;padding:10px;border:2px solid #a5d6a7;border-rad
 </div></div>
 <script>
 let c=document.getElementById('game'),x=c.getContext('2d');
-let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false,sent=false;
-let levelChoice='none',level=0,record=0;
+let snake,dx,dy,queue,food,score=0,timer=null,ms=200,playing=false,paused=false,wait=false,count=0,countTimer=null,khaye=0,golden=null,goldenTime=0,charo=false,sent=false,pop=null;
+let levelChoice='none',level=0,record=0,theme=localStorage.getItem('sehyolTheme')||'khet';
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
+function setTheme(t,n){theme=t;localStorage.setItem('sehyolTheme',t);document.body.className='theme-'+t;themeBtn.innerText='🎨 Theme: '+n+' ▾';themeSub.style.display='none';if(snake)drawBoard()}
 function modeKey(){return levelChoice=='auto'?'auto':level==0?(charo?'wall':'free'):'level'+level}
 function modeNaam(){return levelChoice=='auto'?'Auto Level':level==0?(charo?'Wall Mode':'Free Mode'):'Level '+level}
 function recordKey(){return 'sehyolRecord_'+modeKey()}
@@ -107,28 +124,37 @@ function bandDabba(){parda.style.display='none'}
 function kholoLB(){bandPanel();lbName2.value=localStorage.getItem('playerName')||'';lbTitle.innerText='🏆 '+modeNaam();lbParda.style.display='block';if(window.lbLoad)lbLoad(modeKey())}
 function bandLB(){naamSave2();lbParda.style.display='none'}
 function togglePanel(){if(playing&&!paused&&!wait){msg.style.display='block';setTimeout(()=>msg.style.display='none',1500);return}settingPanel.style.display=settingPanel.style.display=='block'?'none':'block'}
-function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display=modeSub.style.display='none'}
-function toggleSub(id){let s=document.getElementById(id),k=s.style.display=='block';musicSub.style.display=speedSub.style.display=modeSub.style.display='none';s.style.display=k?'none':'block'}
+function bandPanel(){settingPanel.style.display=musicSub.style.display=speedSub.style.display=modeSub.style.display=themeSub.style.display='none'}
+function toggleSub(id){let s=document.getElementById(id),k=s.style.display=='block';musicSub.style.display=speedSub.style.display=modeSub.style.display=themeSub.style.display='none';s.style.display=k?'none':'block'}
 let audio=null;
 function beep(f,t,d,v){if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v||.08,audio.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d+t);o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+d);o.stop(audio.currentTime+d+t)}
 let musicOn=true,bgTimer=null,noteNo=0,dhun=[262,330,392,523,392,330,294,349,440,349,294,247,262,330,392,330];
 function bgStart(){if(!musicOn||bgTimer)return;bgTimer=setInterval(()=>{beep(dhun[noteNo++%16],.22,0,.03)},260)}
 function bgStop(){clearInterval(bgTimer);bgTimer=null;noteNo=0}
 function setMusic(on){musicOn=on;musicBtn.innerText=on?'🎵 Music: On ▾':'🔇 Music: Off ▾';musicSub.style.display='none';if(on&&playing&&!paused)bgStart();else bgStop()}
-function reset(){clearInterval(countTimer);count=0;sent=false;level=levelChoice=='auto'?1:levelChoice=='none'?0:+levelChoice;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;wait=false;document.getElementById('score').innerText=0;drawBoard()}
+function reset(){clearInterval(countTimer);count=0;sent=false;pop=null;level=levelChoice=='auto'?1:levelChoice=='none'?0:+levelChoice;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];food={x:12,y:8};if(deewarPar(food))food={x:14,y:8};score=0;khaye=0;golden=null;wait=false;document.getElementById('score').innerText=0;drawBoard()}
 function gintiShuru(){if(count>0)return;count=3;beep(500,.15,0);drawBoard();countTimer=setInterval(()=>{count--;if(count>0){beep(500,.15,0);drawBoard()}else{clearInterval(countTimer);count=0;wait=false;beep(1000,.35,0);drawBoard()}},700)}
 function moveSnake(a,b){if(count>0)return;if(wait){if(!(a==-1&&b==0)){dx=a;dy=b}queue=[];wait=false;drawBoard();return}let l=queue.length?queue[queue.length-1]:[dx,dy];if(l[0]==-a&&l[1]==-b)return;if(l[0]==a&&l[1]==b)return;if(queue.length<3)queue.push([a,b])}
 function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Math.random()*16)}}while(snake.some(s=>s.x==p.x&&s.y==p.y)||deewarPar(p));return p}
 function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||deewarPar(golden)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
-function eent(w){x.fillStyle='#8d5524';x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle='#5d3a1a';x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()}
+function eent(w){x.fillStyle=theme=='neon'?'#311b92':theme=='candy'?'#ba68c8':'#8d5524';x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle=theme=='neon'?'#00e5ff':theme=='candy'?'#fff':'#5d3a1a';x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()}
 function drawBoard(){
-x.fillStyle='#388e3c';x.fillRect(0,0,320,320);
+let rang=theme=='neon'?['#0d1026','#151a3d']:theme=='candy'?['#ffe3f1','#ffd1e8']:['#43a047','#388e3c'];
+for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=rang[(i+j)%2];x.fillRect(i*20,j*20,20,20)}
+if(theme=='khet'){x.font='11px serif';x.fillText('🌸',42,58);x.fillText('🌼',262,278);x.fillText('🌸',282,78);x.fillText('🌼',22,298)}
 if(charo)for(let i=0;i<16;i++){eent({x:i,y:0});eent({x:i,y:15});eent({x:0,y:i});eent({x:15,y:i})}
 walls.forEach(eent);
-x.font='19px serif';x.fillText('🌾',food.x*20,food.y*20+17);
+x.font='19px serif';x.fillText(theme=='neon'?'🍎':theme=='candy'?'🍬':'🌾',food.x*20,food.y*20+17);
 if(golden){x.fillStyle=Math.floor(Date.now()/250)%2?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18)}
-for(let i=snake.length-1;i>=0;i--){let s=snake[i],cx=s.x*20+10,cy=s.y*20+10,r=i==0?12:11-i/snake.length*5,g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);g.addColorStop(0,'#eaff7a');g.addColorStop(1,i%2?'#76c900':'#5da800');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
-if(i==0){x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();let px=dy,py=dx;[-1,1].forEach(k=>{let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill()})}}
+x.shadowBlur=theme=='neon'?16:0;x.shadowColor='#00e5ff';
+for(let i=snake.length-1;i>=0;i--){let s=snake[i],cx=s.x*20+10,cy=s.y*20+10,r=i==0?12:11-i/snake.length*5,g=x.createRadialGradient(cx-3,cy-3,2,cx,cy,r);
+if(theme=='neon'){g.addColorStop(0,'#e0ffff');g.addColorStop(1,i%2?'#00e5ff':'#d500f9')}
+else if(theme=='candy'){g.addColorStop(0,'#fff');g.addColorStop(1,'hsl('+(i*35%360)+',90%,60%)')}
+else{g.addColorStop(0,'#eaff7a');g.addColorStop(1,i%2?'#76c900':'#5da800')}
+x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+if(i==0){x.shadowBlur=0;x.strokeStyle='#e53935';x.lineWidth=3;x.beginPath();x.moveTo(cx+dx*11,cy+dy*11);x.lineTo(cx+dx*19,cy+dy*19);x.stroke();let px=dy,py=dx;[-1,1].forEach(k=>{let ex=cx+dx*5+px*6*k,ey=cy+dy*5+py*6*k;x.fillStyle='#fff';x.beginPath();x.arc(ex,ey,4.5,0,7);x.fill();x.fillStyle='#000';x.beginPath();x.arc(ex+dx*2,ey+dy*2,2.4,0,7);x.fill()})}}
+x.shadowBlur=0;
+if(pop&&Date.now()-pop.t<700){x.fillStyle='#ffeb3b';x.font='bold 18px sans-serif';x.textAlign='center';x.fillText(pop.text,pop.x*20+10,pop.y*20-(Date.now()-pop.t)/35);x.textAlign='left'}
 if(wait&&count==0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.textAlign='center';x.font='bold 42px sans-serif';x.fillText('Level '+level,160,175);x.textAlign='left'}
 if(count>0){x.fillStyle='rgba(0,0,0,.45)';x.fillRect(0,0,320,320);x.fillStyle='#ffeb3b';x.font='bold 110px sans-serif';x.textAlign='center';x.fillText(count,160,200);x.textAlign='left'}}
 function draw(){
@@ -142,10 +168,10 @@ if(score>0&&localStorage.getItem('playerName')&&window.lbSave){sent=true;lbSave(
 if(score>record){record=score;localStorage.setItem(recordKey(),score);document.getElementById('record').innerText=record;beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
 else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
 snake.unshift(head);let khaya=false;
-if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;document.getElementById('score').innerText=score;food=khaliJagah();
+if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;pop={x:head.x,y:head.y,text:'+10 ✨',t:Date.now()};document.getElementById('score').innerText=score;food=khaliJagah();
 if(levelChoice=='auto'&&khaye%9==0&&level<5){level++;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];golden=null;food=khaliJagah();wait=true;beep(659,.12,.1);beep(880,.12,.22);beep(1174,.3,.34)}
 else if(khaye%5==0&&!golden)goldenBanao()}
-if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);beep(1568,.25,.18);khaya=true;golden=null;score+=50;document.getElementById('score').innerText=score}
+if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);beep(1568,.25,.18);khaya=true;golden=null;score+=50;pop={x:head.x,y:head.y,text:'+50 ⭐',t:Date.now()};document.getElementById('score').innerText=score}
 if(!khaya)snake.pop();drawBoard()}
 function startGame(){bandPanel();bandDabba();bandLB();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();
 if(count>0)return;
@@ -158,6 +184,7 @@ function setSpeed(v,n){ms=v;speedBtn.innerText='⚡ Speed: '+n+' ▾';speedSub.s
 let sx,sy;
 c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY});
 c.addEventListener('touchend',e=>{let ex=e.changedTouches[0].clientX-sx,ey=e.changedTouches[0].clientY-sy;if(Math.abs(ex)<20&&Math.abs(ey)<20)return;if(Math.abs(ex)>Math.abs(ey))moveSnake(ex>0?1:-1,0);else moveSnake(0,ey>0?1:-1)});
+setTheme(theme,theme=='neon'?'🌙 Neon':theme=='candy'?'🍭 Candy':'🌾 Khet');
 reset();
 if(!localStorage.getItem('playerName'))lbParda.style.display='block';
 </script>
