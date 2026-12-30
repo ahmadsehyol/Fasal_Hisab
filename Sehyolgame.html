@@ -5,25 +5,25 @@
 <title>Sehyol Snake Game</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:sans-serif;background:linear-gradient(#2e7d32,#0d3311);color:#fff;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden;transition:.3s}
+body{font-family:sans-serif;background:radial-gradient(circle at top,#43a047,#1b5e20 55%,#0d3311);color:#fff;text-align:center;margin:0;padding:6px;touch-action:none;height:100dvh;overflow:hidden;transition:.3s}
 body.theme-neon{background:radial-gradient(circle at top,#1a237e,#000)}
 body.theme-candy{background:linear-gradient(#ff80ab,#7e57c2)}
 body.theme-golden{background:radial-gradient(circle at top,#4a3200,#000)}
 body.theme-ocean{background:linear-gradient(#0288d1,#012a4a)}
 body.theme-ice{background:linear-gradient(#b3e5fc,#e1f5fe);color:#01579b}
-h1{font-size:23px;margin:28px 4px 10px 108px;text-align:left;text-shadow:2px 2px 4px #000;white-space:nowrap}
+h1{font-size:24px;margin:28px 4px 8px 108px;text-align:left;text-shadow:2px 2px 4px #000,0 0 18px rgba(255,235,59,.55);white-space:nowrap}
 body.theme-neon h1{text-shadow:0 0 12px #00e5ff,0 0 25px #d500f9}
 body.theme-golden h1{color:#ffd700;text-shadow:0 0 15px #ff8f00}
 body.theme-ice h1{text-shadow:2px 2px 4px #fff}
-h3{margin:5px auto;font-size:15px;background:rgba(0,0,0,.35);width:fit-content;padding:5px 14px;border-radius:20px}
+h3{margin:5px auto 9px;font-size:16px;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.3));border:2px solid rgba(255,235,59,.65);width:fit-content;padding:7px 18px;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 body.theme-ice h3{background:rgba(255,255,255,.7)}
-canvas{border:4px solid #a5d6a7;border-radius:16px;width:min(92vw,285px);height:min(92vw,285px);box-shadow:0 8px 25px rgba(0,0,0,.5)}
+canvas{border:5px solid #c5e1a5;border-radius:22px;width:min(94vw,330px);height:min(94vw,330px);box-shadow:0 0 0 3px rgba(255,235,59,.75),0 14px 35px rgba(0,0,0,.55)}
 body.theme-neon canvas{border-color:#00e5ff;box-shadow:0 0 20px #00e5ff,0 0 40px #d500f9}
 body.theme-candy canvas{border-color:#fff}
 body.theme-golden canvas{border-color:#ffd700;box-shadow:0 0 22px #ff8f00}
 body.theme-ocean canvas{border-color:#4fc3f7;box-shadow:0 0 22px #0288d1}
 body.theme-ice canvas{border-color:#fff;box-shadow:0 8px 25px rgba(1,87,155,.4)}
-button{font-size:24px;width:74px;height:52px;margin:3px;border:none;border-radius:16px;background:#fff;box-shadow:0 4px 0 #999;transition:.1s}
+button{font-size:24px;width:76px;height:54px;margin:3px;border:none;border-radius:19px;background:linear-gradient(#ffffff,#e8f5e9);box-shadow:0 5px 0 #81c784,0 8px 16px rgba(0,0,0,.3);transition:.1s}
 button:active{background:#ffeb3b;transform:translateY(3px);box-shadow:0 1px 0 #999}
 body.theme-neon button{background:#111;color:#00e5ff;box-shadow:0 0 12px #00e5ff}
 body.theme-neon button:active{background:#d500f9;color:#fff}
@@ -32,7 +32,7 @@ body.theme-golden button{background:#1a1200;color:#ffd700;box-shadow:0 0 10px #f
 body.theme-golden button:active{background:#ffd700;color:#000}
 body.theme-ocean button{background:#e1f5fe;color:#01579b;box-shadow:0 4px 0 #0288d1}
 body.theme-ice button{background:#fff;color:#0277bd;box-shadow:0 4px 0 #81d4fa}
-#homeBtn{position:absolute;top:6px;left:8px;width:94px;height:42px;padding:0 10px;border-radius:22px;font-size:17px;font-weight:bold;z-index:10;background:#2e7d32;color:#fff}
+#homeBtn{position:absolute;top:6px;left:8px;width:94px;height:42px;padding:0 10px;border-radius:22px;font-size:17px;font-weight:bold;z-index:10;background:linear-gradient(#43a047,#2e7d32);color:#fff;box-shadow:0 4px 0 #14551c}
 #dots{position:absolute;top:54px;left:8px;width:94px;height:42px;padding:0 10px;border-radius:22px;font-size:17px;font-weight:bold;z-index:10}
 .panel{display:none;position:absolute;left:8px;top:104px;z-index:9;background:rgba(0,0,0,.9);color:#fff;padding:10px;border-radius:14px;border:2px solid #a5d6a7;width:260px;max-height:75dvh;overflow:auto}
 .panel button{font-size:15px;font-weight:bold;width:100%;height:auto;padding:11px;margin:4px 0}
@@ -41,8 +41,8 @@ body.theme-ice button{background:#fff;color:#0277bd;box-shadow:0 4px 0 #81d4fa}
 .sub .bara{width:100%}
 #restart{background:#ff9800;color:#fff}
 #msg{display:none;position:absolute;left:50%;top:104px;transform:translateX(-50%);background:#c62828;color:#fff;padding:7px 16px;border-radius:20px;font-weight:bold;z-index:11}
-#pad{display:grid;grid-template-columns:80px 80px 80px;justify-content:center}
-#power{background:#ffeb3b;font-weight:bold}
+#pad{display:grid;grid-template-columns:82px 82px 82px;justify-content:center;margin-top:7px}
+#power{background:linear-gradient(#fff59d,#ffeb3b);font-weight:bold;box-shadow:0 5px 0 #f9a825,0 0 18px rgba(255,235,59,.8)}
 body.theme-neon #power{background:#d500f9;color:#fff;box-shadow:0 0 16px #d500f9}
 body.theme-candy #power{background:#ffeb3b;color:#c2185b}
 body.theme-golden #power{background:#ffd700;color:#000}
@@ -276,10 +276,11 @@ function khaliJagah(){let p;do{p={x:Math.floor(Math.random()*16),y:Math.floor(Ma
 function goldenBanao(){do{golden={x:6+Math.floor(Math.random()*5),y:6+Math.floor(Math.random()*5)}}while(snake.some(s=>s.x==golden.x&&s.y==golden.y)||deewarPar(golden)||food.x==golden.x&&food.y==golden.y);goldenTime=Date.now()+6000;beep(1320,.15,0)}
 function eent(w){let r={neon:['#311b92','#00e5ff'],candy:['#ba68c8','#fff'],golden:['#3e2723','#ffd700'],ocean:['#01579b','#4fc3f7'],ice:['#81d4fa','#fff']}[theme]||['#8d5524','#5d3a1a'];x.fillStyle=r[0];x.fillRect(w.x*20+1,w.y*20+1,18,18);x.strokeStyle=r[1];x.lineWidth=2;x.strokeRect(w.x*20+1,w.y*20+1,18,18);x.beginPath();x.moveTo(w.x*20+1,w.y*20+10);x.lineTo(w.x*20+19,w.y*20+10);x.moveTo(w.x*20+10,w.y*20+1);x.lineTo(w.x*20+10,w.y*20+10);x.stroke()}
 function drawBoard(){
-x.fillStyle={neon:'#0d1026',candy:'#ffd1e8',golden:'#1a1200',ocean:'#01579b',ice:'#e1f5fe'}[theme]||'#388e3c';
-x.fillRect(0,0,320,320);
+let rang={neon:['#0d1026','#151a3d'],candy:['#ffd1e8','#ffc2dd'],golden:['#1a1200','#2a1e00'],ocean:['#01579b','#0277bd'],ice:['#e1f5fe','#c8ecfd']}[theme]||['#43a047','#388e3c'];
+for(let i=0;i<16;i++)for(let j=0;j<16;j++){x.fillStyle=rang[(i+j)%2];x.fillRect(i*20,j*20,20,20)}
 if(charo)for(let i=0;i<16;i++){eent({x:i,y:0});eent({x:i,y:15});eent({x:0,y:i});eent({x:15,y:i})}
 walls.forEach(eent);
+x.fillStyle='rgba(255,235,59,.45)';x.beginPath();x.arc(food.x*20+10,food.y*20+10,13,0,7);x.fill();
 x.font='19px serif';x.fillText({neon:'🍎',candy:'🍬',golden:'🪙',ocean:'🐟',ice:'🍧'}[theme]||'🌾',food.x*20,food.y*20+17);
 if(golden){x.fillStyle=Math.floor(Date.now()/250)%2?'rgba(255,235,59,.55)':'rgba(255,152,0,.55)';x.beginPath();x.arc(golden.x*20+10,golden.y*20+10,14,0,7);x.fill();x.font='22px serif';x.fillText('⭐',golden.x*20-1,golden.y*20+18)}
 x.shadowBlur=snakeStyle=='hara'?0:15;x.shadowColor=snakeStyle=='golden'?'#ffd700':snakeStyle=='ocean'?'#00b0ff':snakeStyle=='ice'?'#b3e5fc':'#00e5ff';
