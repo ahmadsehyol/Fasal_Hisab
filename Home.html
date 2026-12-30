@@ -40,6 +40,12 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 .recBox{background:rgba(0,0,0,.25);border-radius:14px;padding:10px;text-align:center}
 .recBox span{display:block;font-size:14px;opacity:.9}
 .recBox b{font-size:22px}
+.mission{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border-radius:14px;padding:10px;margin-top:8px}
+.mission div{flex:1}.mission p{margin:2px 0;opacity:.9;font-size:14px}
+.mission button{border:none;border-radius:12px;padding:10px 12px;font-weight:bold;background:#76ff03}
+.mission button:disabled{background:rgba(255,255,255,.3);color:white}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:8px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:#ffeb3b}
 #lbParda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30}
 .lbDabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;width:310px;max-height:88dvh;overflow:auto;border-radius:20px;padding:20px;text-align:center}
 .lbDabba h2{margin:0 0 10px}
@@ -86,6 +92,7 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <section id="home" class="page on">
 <div class="card"><h3 style="margin-top:0">🎁 Roz Ka Inaam</h3><p>Roz app kholo, 50 coins lo!</p>
 <button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo 🪙</button></div>
+<div class="card"><h3 style="margin:0">🎯 Aaj Ke Mission</h3><div id="missions"></div></div>
 <div class="card game"><div class="icon">🛒</div><div><h3>Shop</h3><p>Coins se Snake ki skins lo 🐍</p></div>
 <button class="shopBtn" onclick="location.href='Shop.html'">Kholo ▶️</button></div>
 <div class="card game"><div class="icon">🐍</div><div><h3>Snake Game</h3>
@@ -199,6 +206,32 @@ function reward(){
  me().reward=today;me().coins=(me().coins||0)+50;saveAccounts();draw();
  alert('🎉 50 coins mil gaye!');
 }
+let missionList=[
+ {id:'score',icon:'🐍',text:'Snake me 200 score banao',target:200,coins:30},
+ {id:'baali',icon:'🌾',text:'10 baaliyan khao',target:10,coins:20},
+ {id:'star',icon:'⭐',text:'1 golden star khao',target:1,coins:50}
+];
+function missionData(){
+ let today=new Date().toDateString();
+ let m=JSON.parse(localStorage.getItem('sehyolMission')||'{}');
+ if(m.date!=today){m={date:today,score:0,baali:0,star:0,claimed:{}};localStorage.setItem('sehyolMission',JSON.stringify(m))}
+ return m;
+}
+function missionsDikhao(){
+ let m=missionData();
+ $('missions').innerHTML=missionList.map(x=>{
+  let v=Math.min(m[x.id]||0,x.target),done=v>=x.target,got=m.claimed&&m.claimed[x.id];
+  return '<div class="mission"><div><b>'+x.icon+' '+x.text+'</b><p>'+v+' / '+x.target+' &nbsp; Inaam: 🪙 '+x.coins+'</p><div class="bar"><i style="width:'+(v/x.target*100)+'%"></i></div></div>'+
+  '<button '+(done&&!got?'':'disabled')+' onclick="missionCoins(\''+x.id+'\')">'+(got?'Mil Gaye ✅':done?'Coins Lo 🪙':'Baaki Hai')+'</button></div>';
+ }).join('');
+}
+function missionCoins(id){
+ let m=missionData(),x=missionList.find(a=>a.id==id);
+ if(!x||(m[id]||0)<x.target||m.claimed[id])return;
+ m.claimed[id]=true;localStorage.setItem('sehyolMission',JSON.stringify(m));
+ me().coins=(me().coins||0)+x.coins;saveAccounts();draw();
+ alert('🎉 Mission poora! '+x.coins+' coins mil gaye 🪙');
+}
 function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0)}
 function modeRecord(m){return +localStorage.getItem('sehyolRecord_'+m)||0}
 function chipsBanao(){
@@ -230,7 +263,7 @@ function draw(){
  $('profileName').innerText=p.name;
  $('coins').innerText=$('coins2').innerText=coins;
  $('level').innerText='Level '+lv;$('level2').innerText=lv;
- modeBadlo(homeMode);
+ modeBadlo(homeMode);missionsDikhao();
  modes.forEach(m=>$('rec_'+m[0]).innerText=modeRecord(m[0]));
  let today=new Date().toDateString();
  $('rewardBtn').innerText=p.reward==today?'Aaj ka inaam mil gaya ✅':'50 Coins Lo 🪙';
