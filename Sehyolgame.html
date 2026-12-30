@@ -133,6 +133,7 @@ function myAcc(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?
 function saveAcc(fn){let a=accounts(),u=localStorage.getItem('sehyolUser');if(!u||!a[u])return false;fn(a[u]);localStorage.setItem('sehyolAccounts',JSON.stringify(a));coinsDikhao();return true}
 function myCoins(){let a=myAcc();return a?a.coins||0:0}
 function coinsDikhao(){document.getElementById('coins').innerText=myCoins();dabbaCoins.innerText=myCoins()}
+function missionBarhao(id,v){let today=new Date().toDateString(),m=JSON.parse(localStorage.getItem('sehyolMission')||'{}');if(m.date!=today)m={date:today,score:0,baali:0,star:0,claimed:{}};if(id=='score')m.score=Math.max(m.score||0,v);else m[id]=(m[id]||0)+v;localStorage.setItem('sehyolMission',JSON.stringify(m))}
 let acc0=myAcc();
 if(acc0){localStorage.setItem('playerName',acc0.name);localStorage.setItem('playerAvatar',acc0.avatar||'👤')}
 lbName.value=lbName2.value=localStorage.getItem('playerName')||'';
@@ -250,10 +251,10 @@ if(snake.some(s=>s.x==head.x&&s.y==head.y)||deewarPar(head)){clearInterval(timer
 if(score>record){beep(523,.15,0);beep(659,.15,.14);beep(784,.15,.28);beep(1046,.35,.42);setTimeout(()=>dikhaDabba('🎉 Naya High Score!'),600)}
 else{beep(400,.2,0);beep(300,.2,.18);beep(180,.35,.36);setTimeout(()=>dikhaDabba('💀 Game Khatam!'),600)}return}
 snake.unshift(head);let khaya=false;
-if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;pop={x:head.x,y:head.y,text:'+10 ✨',t:Date.now()};document.getElementById('score').innerText=score;food=khaliJagah();
+if(head.x==food.x&&head.y==food.y){beep(700,.08,0);beep(1050,.12,.07);khaya=true;khaye++;score+=10;missionBarhao('baali',1);missionBarhao('score',score);pop={x:head.x,y:head.y,text:'+10 ✨',t:Date.now()};document.getElementById('score').innerText=score;food=khaliJagah();
 if(levelChoice=='auto'&&khaye%9==0&&level<5){level++;walls=deewarein(level);levelDikhao();snake=[{x:8,y:8},{x:7,y:8},{x:6,y:8}];dx=1;dy=0;queue=[];golden=null;food=khaliJagah();wait=true;beep(659,.12,.1);beep(880,.12,.22);beep(1174,.3,.34)}
 else if(khaye%5==0&&!golden)goldenBanao()}
-if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);beep(1568,.25,.18);khaya=true;golden=null;score+=50;pop={x:head.x,y:head.y,text:'+50 ⭐',t:Date.now()};document.getElementById('score').innerText=score}
+if(golden&&head.x==golden.x&&head.y==golden.y){beep(880,.1,0);beep(1174,.1,.09);beep(1568,.25,.18);khaya=true;golden=null;score+=50;missionBarhao('star',1);missionBarhao('score',score);pop={x:head.x,y:head.y,text:'+50 ⭐',t:Date.now()};document.getElementById('score').innerText=score}
 if(!khaya)snake.pop();drawBoard()}
 function startGame(){bandPanel();bandDabba();bandLB();if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();audio.resume();
 if(count>0)return;
@@ -277,10 +278,4 @@ import{getFirestore,collection,addDoc,getDocs,query,where,serverTimestamp}from"h
 const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
 let abMode='free';
 function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('time khatam')),10000))])}
-window.lbLoad=async(m)=>{abMode=m||abMode;lbList.innerHTML='<li>Load ho raha hai...</li>';try{let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',abMode))));let arr=[];s.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>b.score-a.score);arr=arr.slice(0,10);lbList.innerHTML='';if(!arr.length)lbList.innerHTML='<li>Abhi koi score nahi</li>';arr.forEach(a=>{let li=document.createElement('li');li.textContent=(a.avatar||'👤')+' '+a.name+' - '+a.score;lbList.appendChild(li)})}catch(e){lbList.innerHTML='<li>Nahi khula: '+e.message+'</li>'}};
-window.lbSave=async(s,m)=>{let name=(localStorage.getItem('playerName')||'').trim();let avatar=localStorage.getItem('playerAvatar')||'👤';if(!name||!s)return;lbMsg.innerText='Score bhej raha hoon...';
-try{await timeout(addDoc(collection(db,'scores'),{name:name,avatar:avatar,score:Number(s),mode:m||'free',createdAt:serverTimestamp()}));lbMsg.innerText='Score leaderboard par chala gaya ✅'}
-catch(e){lbMsg.innerText='Score nahi gaya ❌ '+e.message}};
-lbLoad('free');
-</script>
-</body></html>
+window.lbLoad=async(m)=>{abMode=m||abMode;lbList.innerHTML='<li>Load ho raha hai...</li>';try{let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',abMode))));let best={};s.forEach(d=>{let a=d.data(),k=(a.name||'').trim().toLowerCase();if(!best[k]||a.score>best[k].score)best[k]=a});let arr=Object.values(best).sort((a,b)=>b.score-a.score).slice(0,10);lbList.innerHTML='';if(!arr.length)lbList.innerHTML='<li>Abhi koi score nahi</li>';arr.forEach(a=>{let li=document.createElement('li');li.textContent=(a.avatar||'👤')+' '+a.name+' - '+a.score;lbList.appendChild(li)})}
