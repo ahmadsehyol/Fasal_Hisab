@@ -5,7 +5,7 @@
 <title>Sehyol Profile</title>
 <style>
 *{box-sizing:border-box}
-body{font-family:sans-serif;background:linear-gradient(#2e7d32,#0d3311);color:#fff;text-align:center;margin:0;padding:14px;min-height:100dvh}
+body{font-family:sans-serif;background:linear-gradient(#2e7d32,#0d3311);color:#fff;text-align:center;margin:0;padding:14px;padding-bottom:95px;min-height:100dvh}
 #homeBtn{position:absolute;top:10px;left:10px;border:none;border-radius:22px;padding:10px 16px;font-size:16px;font-weight:bold;background:#fff;color:#2e7d32;box-shadow:0 4px 0 #999}
 h1{font-size:26px;margin:8px 0 18px;text-shadow:2px 2px 4px #000}
 #avatar{width:140px;height:140px;margin:6px auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8e1,#ffd54f);border:6px solid #ffd700;box-shadow:0 0 0 4px #ff8f00,0 10px 30px rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;font-size:78px}
@@ -20,8 +20,15 @@ h2{font-size:19px;margin:24px 0 10px}
 #emojis{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;max-width:380px;margin:0 auto}
 #emojis button{width:54px;height:54px;border-radius:50%;border:3px solid rgba(255,255,255,.5);background:rgba(255,255,255,.15);font-size:28px;padding:0}
 #emojis button.chuna{border-color:#ffd700;background:#ffeb3b;transform:scale(1.12)}
-#logout{width:100%;max-width:380px;margin:28px auto 10px;display:block;border:none;border-radius:18px;padding:16px;font-size:19px;font-weight:bold;background:linear-gradient(#e53935,#b71c1c);color:#fff;box-shadow:0 5px 0 #7f0000}
+.box{max-width:380px;margin:0 auto;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:20px;padding:16px}
+.box input{width:100%;font-size:17px;padding:13px;margin:6px 0;border:none;border-radius:12px;text-align:center}
+.box button{width:100%;border:none;border-radius:15px;padding:15px;font-size:18px;font-weight:bold;background:#ffeb3b;color:#000;margin-top:6px}
+#logout{width:100%;max-width:380px;margin:24px auto 10px;display:block;border:none;border-radius:18px;padding:16px;font-size:19px;font-weight:bold;background:linear-gradient(#e53935,#b71c1c);color:#fff;box-shadow:0 5px 0 #7f0000}
 #logout:active{transform:translateY(3px);box-shadow:0 2px 0 #7f0000}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#08240c;display:flex;z-index:9}
+.nav button{flex:1;background:none;border:none;color:white;font-size:13px;padding:8px 0 10px}
+.nav button span{display:block;font-size:24px}
+.nav button.on{color:#ffeb3b;font-weight:bold}
 #popBg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:50;padding:24px}
 #pop{background:linear-gradient(#2e7d32,#14551c);border:3px solid #ffeb3b;border-radius:26px;padding:26px 22px;text-align:center;width:100%;max-width:340px;animation:popIn .25s}
 @keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
@@ -46,7 +53,27 @@ h2{font-size:19px;margin:24px 0 10px}
 </div>
 <h2>Avatar Badlo 👇</h2>
 <div id="emojis"></div>
+<h2>✍️ Naam Badlo</h2>
+<div class="box">
+<input id="newName" maxlength="20" placeholder="Apna asal naam likho">
+<button onclick="naamBadlo()">Naam Badlo ✅</button>
+</div>
+<h2>🔒 Password Badlo</h2>
+<div class="box">
+<input id="oldPass" type="password" placeholder="Purana password">
+<input id="newPass" type="password" placeholder="Naya password">
+<button onclick="changePass()">Password Badlo 🔒</button>
+</div>
 <button id="logout" onclick="logout()">🚪 Logout</button>
+
+<div class="nav">
+<button onclick="location.href='Home.html'"><span>🏠</span>Home</button>
+<button onclick="location.href='Home.html#games'"><span>🎮</span>Games</button>
+<button onclick="location.href='Shop.html'"><span>🛒</span>Shop</button>
+<button onclick="location.href='Home.html#record'"><span>🏆</span>Record</button>
+<button class="on"><span>👤</span>Profile</button>
+</div>
+
 <div id="popBg"><div id="pop">
 <div id="popEmoji">🎉</div>
 <div id="popMsg"></div>
@@ -62,16 +89,16 @@ function popBand(){popBg.style.display='none';popFn=null}
 function popHaan(){let f=popFn;popBand();if(f)f()}
 function accounts(){return JSON.parse(localStorage.getItem('sehyolAccounts')||'{}')}
 function myAcc(){let a=accounts(),u=localStorage.getItem('sehyolUser');return u?a[u]:null}
-let acc=myAcc();
-let emojiList=['😎','🦁','🐍','👑','🔥','⭐','😺','🐯','🦅','🤖','👽','🎮'];
+let emojiList=['😎','🦁','🐍','👑','🔥','⭐','😺','🐯','🦅','🤖','👽','🎮','🚜','🌾'];
 function dikhao(){
- acc=myAcc();
+ let acc=myAcc();
  if(!acc){
   avatar.innerText='👤';name.innerText='Login Nahi Hai';sub.innerText='Pehle Home se login karo';
-  coins.innerText=0;skins.innerText='0/6';themes.innerText='0/6';
+  coins.innerText=0;skins.innerText='0/6';themes.innerText='0/6';newName.value='';
  }else{
   avatar.innerText=acc.avatar||'😎';
   name.innerText=acc.name||'Khiladi';
+  newName.value=acc.name||'';
   coins.innerText=acc.coins||0;
   skins.innerText=(1+(acc.skins?acc.skins.length:0))+'/6';
   themes.innerText=(1+(acc.themes?acc.themes.length:0))+'/6';
@@ -91,6 +118,36 @@ function avatarBadlo(e){
  localStorage.setItem('playerAvatar',e);
  dikhao();
  popup(e,'Avatar badal gaya!');
+}
+function naamBadlo(){
+ let acc=myAcc();
+ if(!acc){popup('👤','Pehle Home se\nLogin karo');return}
+ let naya=newName.value.trim();
+ if(naya.length<2){popup('✍️','Apna asal naam likho');return}
+ let a=accounts(),u=localStorage.getItem('sehyolUser'),key=naya.toLowerCase();
+ if(key!=u&&a[key]){popup('👤','Is naam ki profile\npehle se hai');return}
+ popup('✍️','Naam badal kar\n'+naya+' kar dun?\nLogin bhi isi naam se hoga',()=>{
+  a[key]=a[u];
+  a[key].name=naya;
+  if(key!=u)delete a[u];
+  localStorage.setItem('sehyolAccounts',JSON.stringify(a));
+  localStorage.setItem('sehyolUser',key);
+  localStorage.setItem('sehyolLastUser',key);
+  localStorage.setItem('playerName',naya);
+  dikhao();
+  popup('🎉','Naam badal gaya,\n'+naya+'!');
+ });
+}
+function changePass(){
+ let acc=myAcc();
+ if(!acc){popup('👤','Pehle Home se\nLogin karo');return}
+ if(oldPass.value!=acc.pass){popup('❌','Purana password\ngalat hai');return}
+ if(newPass.value.length<4){popup('🔒','Naya password kam se kam\n4 harf ka rakho');return}
+ let a=accounts(),u=localStorage.getItem('sehyolUser');
+ a[u].pass=newPass.value;
+ localStorage.setItem('sehyolAccounts',JSON.stringify(a));
+ oldPass.value=newPass.value='';
+ popup('✅','Password\nbadal gaya!');
 }
 function logout(){
  if(!myAcc()){location.href='Home.html';return}
