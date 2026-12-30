@@ -230,9 +230,9 @@ import{getFirestore,collection,addDoc,getDocs,query,where,serverTimestamp}from"h
 const db=getFirestore(initializeApp({apiKey:"AIzaSyBv_Bjtm7wpVBOnhUN1kYkWBpkB8tyqdyY",authDomain:"sehyol-snack.firebaseapp.com",projectId:"sehyol-snack",storageBucket:"sehyol-snack.firebasestorage.app",messagingSenderId:"169496061430",appId:"1:169496061430:web:c32db962ca098dea2053d7"}));
 let abMode='free';
 function timeout(p){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('time khatam')),10000))])}
-window.lbLoad=async(m)=>{abMode=m||abMode;lbList.innerHTML='<li>Load ho raha hai...</li>';try{let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',abMode))));let arr=[];s.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>b.score-a.score);arr=arr.slice(0,10);lbList.innerHTML='';if(!arr.length)lbList.innerHTML='<li>Abhi koi score nahi</li>';arr.forEach(a=>{let li=document.createElement('li');li.textContent=a.name+' - '+a.score;lbList.appendChild(li)})}catch(e){lbList.innerHTML='<li>Nahi khula: '+e.message+'</li>'}};
-window.lbSave=async(s,m)=>{let name=(localStorage.getItem('playerName')||'').trim();if(!name||!s)return;lbMsg.innerText='Score bhej raha hoon...';
-try{await timeout(addDoc(collection(db,'scores'),{name:name,score:Number(s),mode:m||'free',createdAt:serverTimestamp()}));lbMsg.innerText='Score leaderboard par chala gaya ✅'}
+window.lbLoad=async(m)=>{abMode=m||abMode;lbList.innerHTML='<li>Load ho raha hai...</li>';try{let s=await timeout(getDocs(query(collection(db,'scores'),where('mode','==',abMode))));let arr=[];s.forEach(d=>arr.push(d.data()));arr.sort((a,b)=>b.score-a.score);arr=arr.slice(0,10);lbList.innerHTML='';if(!arr.length)lbList.innerHTML='<li>Abhi koi score nahi</li>';arr.forEach(a=>{let li=document.createElement('li');li.textContent=(a.avatar||'👤')+' '+a.name+' - '+a.score;lbList.appendChild(li)})}catch(e){lbList.innerHTML='<li>Nahi khula: '+e.message+'</li>'}};
+window.lbSave=async(s,m)=>{let name=(localStorage.getItem('playerName')||'').trim();let avatar=localStorage.getItem('playerAvatar')||'👤';if(!name||!s)return;lbMsg.innerText='Score bhej raha hoon...';
+try{await timeout(addDoc(collection(db,'scores'),{name:name,avatar:avatar,score:Number(s),mode:m||'free',createdAt:serverTimestamp()}));lbMsg.innerText='Score leaderboard par chala gaya ✅'}
 catch(e){lbMsg.innerText='Score nahi gaya ❌ '+e.message}};
 lbLoad('free');
 </script>
