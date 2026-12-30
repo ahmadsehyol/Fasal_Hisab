@@ -13,11 +13,12 @@ background:linear-gradient(160deg,#0d1b6e,#3b0a8f 45%,#7b1fa2 75%,#c2185b);backg
 .wrap{position:relative;z-index:2;padding:30px 16px 110px;max-width:430px;margin:auto}
 .logo{font-size:58px;display:inline-block;animation:uchal 1.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 @keyframes uchal{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg)}}
-h1{font-size:40px;margin:2px 0 26px;white-space:nowrap;
+h1{font-size:40px;margin:2px 0 8px;white-space:nowrap;
 background:linear-gradient(90deg,#fff,#ffe082,#ff80ab,#82b1ff,#fff);background-size:200% auto;
 -webkit-background-clip:text;background-clip:text;color:transparent;animation:chamak 3s linear infinite;
 filter:drop-shadow(0 0 14px rgba(130,177,255,.75))}
 @keyframes chamak{to{background-position:200% center}}
+#salam{font-size:17px;font-weight:bold;color:#ffe082;text-shadow:0 2px 5px rgba(0,0,0,.6);margin-bottom:18px;min-height:22px}
 .card{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;text-align:left;
 margin:14px 0;padding:16px 14px;border-radius:24px;position:relative;overflow:hidden;
 border:2px solid rgba(255,255,255,.45);box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.5);
@@ -46,22 +47,29 @@ font-size:14px;font-weight:bold;padding:7px 0;border-radius:19px;cursor:pointer}
 .neechay button span{display:block;font-size:25px;margin-bottom:2px}
 .neechay button.active{background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;box-shadow:0 4px 14px rgba(194,24,91,.6)}
 .neechay button:active{transform:scale(.94)}
-#parda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+#parda{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20}
 .dabba{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#222;
-width:290px;border-radius:22px;padding:22px;text-align:center}
-.dabba .bari{font-size:56px}
-.dabba h2{margin:6px 0 4px}
-.dabba p{margin:4px 0 12px;color:#555}
+width:310px;max-width:92vw;border-radius:24px;padding:22px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+.dabba .bari{font-size:64px;background:linear-gradient(135deg,#e1bee7,#f8bbd0);
+width:104px;height:104px;margin:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;
+border:4px solid #ba68c8}
+.dabba h2{margin:10px 0 2px}
+.dabba p{margin:4px 0 10px;color:#555;font-size:14px}
+.avatars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.avatars button{font-size:28px;width:52px;height:52px;border-radius:16px;border:3px solid #eee;background:#fafafa;cursor:pointer}
+.avatars button.chuna{border-color:#c2185b;background:#fce4ec;transform:scale(1.08)}
 .dabba input{width:100%;font-size:17px;padding:11px;border:2px solid #ce93d8;border-radius:12px;text-align:center}
-.dabba .big{width:100%;padding:12px;font-size:17px;font-weight:bold;border:none;border-radius:14px;
-background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;margin-top:12px}
+.dabba .big{width:100%;padding:13px;font-size:17px;font-weight:bold;border:none;border-radius:14px;
+background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;margin-top:12px;cursor:pointer}
+#ghalti{color:#d32f2f;font-size:14px;font-weight:bold;min-height:18px;margin-top:8px}
 </style></head>
 <body>
 <div class="wrap">
 <div class="logo">🎮</div>
 <h1>Sehyol Games</h1>
+<div id="salam"></div>
 
-<a class="card snake" href="Sehyolgame.html">
+<a class="card snake" href="Sehyolgame.html" onclick="return profileCheck(event)">
 <div class="icon">🐍</div>
 <div class="beech">
 <div class="name">Snake Game</div>
@@ -70,7 +78,7 @@ background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;margin-top:12px}
 <div class="play">▶ Khelo</div>
 </a>
 
-<a class="card tic" href="Tic.html">
+<a class="card tic" href="Tic.html" onclick="return profileCheck(event)">
 <div class="icon xo">❌⭕</div>
 <div class="beech">
 <div class="name">Tic Cross</div>
@@ -84,16 +92,18 @@ background:linear-gradient(135deg,#7b1fa2,#c2185b);color:#fff;margin-top:12px}
 
 <div class="neechay">
 <button class="active" onclick="location.href='Home.html'"><span>🏠</span>Home</button>
-<button onclick="kholoProfile()"><span>👤</span>Profile</button>
+<button onclick="kholoProfile()"><span id="profileIcon">👤</span>Profile</button>
 <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🎮</span>Games</button>
 </div>
 
 <div id="parda"><div class="dabba">
-<div class="bari">👤</div>
-<h2 id="profileNaam">Profile</h2>
-<p>Ye naam leaderboard par ayega 🏆</p>
+<div class="bari" id="bariPhoto">😎</div>
+<h2 id="profileTitle">Profile Banao</h2>
+<p>Pehle apni photo chuno, phir naam likho 👇</p>
+<div class="avatars" id="avatars"></div>
 <input id="naamInput" maxlength="20" placeholder="Apna naam likho">
-<button class="big" onclick="saveProfile()">Save Karo ✅</button>
+<div id="ghalti"></div>
+<button class="big" onclick="saveProfile()">Profile Banao ✅</button>
 </div></div>
 
 <script>
@@ -108,17 +118,63 @@ s.style.animationDuration=(5+Math.random()*6)+'s';
 s.style.animationDelay=(-Math.random()*8)+'s';
 document.body.appendChild(s);
 }
+
+let photos=['😎','🦁','🐯','🐼','🦊','🐸','🤖','👑','🔥','⚽'];
+let chuniPhoto=localStorage.getItem('playerAvatar')||'😎';
+
+photos.forEach(function(p){
+let b=document.createElement('button');
+b.innerText=p;
+if(p==chuniPhoto)b.className='chuna';
+b.onclick=function(){
+chuniPhoto=p;
+bariPhoto.innerText=p;
+document.querySelectorAll('.avatars button').forEach(x=>x.classList.remove('chuna'));
+b.classList.add('chuna');
+};
+avatars.appendChild(b);
+});
+
+function salamUpdate(){
+let n=localStorage.getItem('playerName');
+let a=localStorage.getItem('playerAvatar')||'👤';
+profileIcon.innerText=n?a:'👤';
+salam.innerText=n?('Assalam o Alaikum, '+a+' '+n+'! 👋'):'';
+}
+
 function kholoProfile(){
 let n=localStorage.getItem('playerName')||'';
 naamInput.value=n;
-profileNaam.innerText=n||'Profile';
+bariPhoto.innerText=chuniPhoto;
+profileTitle.innerText=n?'Meri Profile':'Profile Banao';
+ghalti.innerText='';
 parda.style.display='block';
 }
+
 function saveProfile(){
 let n=naamInput.value.trim();
-if(n)localStorage.setItem('playerName',n);
+if(!n){ghalti.innerText='⚠️ Pehle naam likho!';return;}
+localStorage.setItem('playerName',n);
+localStorage.setItem('playerAvatar',chuniPhoto);
 parda.style.display='none';
+salamUpdate();
 }
-parda.onclick=function(e){if(e.target==parda)parda.style.display='none'};
+
+function profileCheck(e){
+if(!localStorage.getItem('playerName')){
+e.preventDefault();
+kholoProfile();
+ghalti.innerText='⚠️ Pehle profile banao, phir game khelo!';
+return false;
+}
+return true;
+}
+
+parda.onclick=function(e){
+if(e.target==parda && localStorage.getItem('playerName'))parda.style.display='none';
+};
+
+salamUpdate();
+if(!localStorage.getItem('playerName'))kholoProfile();
 </script>
 </body></html>
