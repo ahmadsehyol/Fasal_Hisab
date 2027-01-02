@@ -365,5 +365,10 @@ let h=location.hash.slice(1);
 if(h=='profile')location.href='Profile.html';
 else if(['games','record'].includes(h))show(h);
 </script>
+<script>
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js');
+}
+</script>
 </body>
 </html>
