@@ -123,7 +123,7 @@ input{width:100%;font-size:18px;padding:13px;margin:7px 0;border:none;border-rad
 <section id="home" class="page on">
 <div class="card"><h3 style="margin-top:0">🎁 Roz Ka Inaam</h3><p>Roz app kholo, 50 coins aur 10 XP lo!</p>
 <button class="big" id="rewardBtn" onclick="reward()">50 Coins Lo 🪙</button></div>
-<div class="card"><h3 style="margin:0">🎯 Aaj Ke Mission</h3><div id="missions"></div></div>
+<div class="card"><h3 style="margin:0">🎯 Aaj Ke Mission</h3><p style="margin:4px 0 0;opacity:.9">Baaki Hai dabao, mission start ho jayega ▶️</p><div id="missions"></div></div>
 <div class="card game" onclick="location.href='Shop.html'"><div class="icon">🛒</div><div><h3>Shop</h3><p>Coins se Snake ki skins lo 🐍</p></div>
 <button class="shopBtn">Open ▶️</button></div>
 <div class="card game" onclick="location.href='Sehyolgame.html'"><div class="icon">🐍</div><div><h3>Snake Game</h3>
@@ -281,15 +281,26 @@ let missionList=[
 function missionData(){
  let today=new Date().toDateString();
  let m=JSON.parse(localStorage.getItem('sehyolMission')||'{}');
- if(m.date!=today){m={date:today,score:0,baali:0,star:0,claimed:{}};localStorage.setItem('sehyolMission',JSON.stringify(m))}
+ if(m.date!=today){m={date:today,score:0,baali:0,star:0,claimed:{},active:{}};localStorage.setItem('sehyolMission',JSON.stringify(m))}
+ if(!m.claimed)m.claimed={};
+ if(!m.active)m.active={};
  return m;
+}
+function missionStart(id){
+ let m=missionData();
+ m.active[id]=true;
+ localStorage.setItem('sehyolMission',JSON.stringify(m));
+ location.href='Sehyolgame.html';
 }
 function missionsDikhao(){
  let m=missionData();
  $('missions').innerHTML=missionList.map(x=>{
-  let v=Math.min(m[x.id]||0,x.target),done=v>=x.target,got=m.claimed&&m.claimed[x.id];
-  return '<div class="mission"><div><b>'+x.icon+' '+x.text+'</b><p>'+v+' / '+x.target+' &nbsp; Inaam: 🪙 '+x.coins+' + ✨ 20 XP</p><div class="bar"><i style="width:'+(v/x.target*100)+'%"></i></div></div>'+
-  '<button '+(done&&!got?'':'disabled')+' onclick="missionCoins(\''+x.id+'\')">'+(got?'Mil Gaye ✅':done?'Coins Lo 🪙':'Baaki Hai')+'</button></div>';
+  let v=Math.min(m[x.id]||0,x.target),done=v>=x.target,got=m.claimed&&m.claimed[x.id],chal=m.active&&m.active[x.id];
+  let btn=got?'<button disabled>Mil Gaye ✅</button>'
+   :done?'<button onclick="missionCoins(\''+x.id+'\')">Coins Lo 🪙</button>'
+   :chal?'<button onclick="missionStart(\''+x.id+'\')">Chal Raha Hai ▶️</button>'
+   :'<button onclick="missionStart(\''+x.id+'\')">Baaki Hai ▶️</button>';
+  return '<div class="mission"><div><b>'+x.icon+' '+x.text+'</b><p>'+v+' / '+x.target+' &nbsp; Inaam: 🪙 '+x.coins+' + ✨ 20 XP</p><div class="bar"><i style="width:'+(v/x.target*100)+'%"></i></div></div>'+btn+'</div>';
  }).join('');
 }
 function missionCoins(id){
